@@ -11,6 +11,10 @@
 # The home address is matched as /index.html by Cloudflare (checked on cap24.org, 5 Dec 2026), so it needs this line too.
 /index.html
   ! X-Robots-Tag
+https://cap24.org/
+  ! X-Robots-Tag
+https://www.cap24.org/
+  ! X-Robots-Tag
 /tv
   ! X-Robots-Tag
 /tv/
