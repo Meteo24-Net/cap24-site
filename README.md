@@ -12,7 +12,8 @@ One-page demonstration of how official CAP alerts can appear on screen. Not a wa
 - `a.html` — phone view: one alert, verbatim, opened from the TV QR code (`a.html?id=<CAP identifier>`)
 - `_redirects` — serves `/category/met` and `/context/*` from `index.html`; the old addresses `/weather`, `/seismic`, `/internet`, `/air` forward to them (301)
 - `worker.js` — Cloudflare Worker: `/api/outages`, `/api/ioda`, `/api/ddos`, `/api/fires` (NASA FIRMS, MAP_KEY in the secret `FIRMS_KEY`) (Radar key in the secret `RADAR_TOKEN`; causes and attack origins never passed on); everything else is static
-- `_headers` — asks search engines not to index the site
+- `about.html` — `/about`: static page, readable without JavaScript, stating what CAP24 is and is not; the reference text for search engines and AI assistants (its JSON-LD repeats it: change both together)
+- `_headers` — indexing, per address: everything asks search engines not to index it, except the four explanatory addresses opted in there (`/`, `/tv`, `/social`, `/about`). A new view stays out of search until it is added to that list. `index.html` repeats the rule in a short script (it serves many addresses); `a.html` keeps its own noindex tag. Containers that hold live alert text carry `data-nosnippet`, so alert text is never shown as a search-result excerpt under CAP24's name
 - `wrangler.jsonc`, `.assetsignore` — Cloudflare Worker that serves the files as a static site (no build step)
 - `netlify.toml` — legacy Netlify setting (no longer the host)
 

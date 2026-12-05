@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<!-- Indexing is set per address in _headers: everything is noindex unless opted in there (/ and /tv for this file).
+     The script repeats that rule for crawlers that run JavaScript, in case a header rule is ever missed:
+     this file at any address other than / or /tv asks not to be indexed. -->
+<script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';if(p!=='/'&&p!=='/tv'){var m=document.createElement('meta');m.name='robots';m.content='noindex, nofollow';document.head.appendChild(m);}})();</script>
 <title>CAP24 — Official alerts on every screen (demonstration)</title>
 <meta name="description" content="Demonstration of how official CAP alerts can appear on TV, phone and accessible screens. Not a warning service.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -404,7 +407,7 @@
       </a>
     </div>
 
-    <aside class="list" id="listAside" aria-label="List of current official alerts">
+    <aside class="list" id="listAside" data-nosnippet aria-label="List of current official alerts">
       <div class="list-tools">
         <label class="sr-only" for="q">Search alerts</label>
         <input id="q" type="search" placeholder="Search event, country or authority" autocomplete="off">
@@ -432,7 +435,7 @@
 </footer>
 
 <div class="scrim" id="scrim"></div>
-<div class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="pTitle" aria-hidden="true">
+<div class="panel" id="panel" data-nosnippet role="dialog" aria-modal="false" aria-labelledby="pTitle" aria-hidden="true">
   <div class="panel-head">
     <div>
       <div id="pSev"></div>
@@ -444,7 +447,7 @@
   <div class="panel-body" id="pBody"></div>
 </div>
 
-<div class="tv-modal" id="tv" role="dialog" aria-modal="true" aria-label="Alert shown as a full-screen TV overlay">
+<div class="tv-modal" id="tv" data-nosnippet role="dialog" aria-modal="true" aria-label="Alert shown as a full-screen TV overlay">
   <div class="tv-bar">
     <span>TV view: how this alert would fill a broadcast screen. On air, the alert covers the whole picture.</span>
     <span><button type="button" id="tvFull">Full screen</button><button type="button" id="tvClose">Close</button></span>

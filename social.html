@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
+<!-- Indexing is set per address in _headers (/social is opted in). Live alert text is marked data-nosnippet. -->
 <title>CAP24 — Social post to phone (demonstration)</title>
 <meta name="description" content="Demonstration of how an official CAP alert could appear as a social media post that leads to the full alert on a phone. Not a warning service.">
 <!--
@@ -321,14 +321,14 @@
       </div>
     </div>
 
-    <div class="phonecol">
+    <div class="phonecol" data-nosnippet>
       <div class="pf-phone" aria-label="Phone screen">
         <div class="pf-screen" id="screen"><div class="msg">Loading…</div></div>
       </div>
       <p class="hint" id="hint" role="status" aria-live="polite"></p>
     </div>
 
-    <div class="big">
+    <div class="big" data-nosnippet>
       <span class="lbl" id="bigL">The post, full size as published</span>
       <div class="fit" id="bigFit" aria-labelledby="bigL"></div>
       <p class="cap" id="bigCap"></p>

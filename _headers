@@ -1,3 +1,22 @@
-# Keep the demonstration out of search engines for now (read by Cloudflare Pages and Netlify)
+# Indexing, per address. Rules apply in file order; a later "! Header" line removes a header set by an earlier rule.
+# Default: every address asks search engines not to index it. A new view therefore stays out of search
+# until it is added to the opt-in list below.
 /*
   X-Robots-Tag: noindex, nofollow
+
+# Opt-in: the four explanatory addresses may be indexed. Live alert text on them is marked data-nosnippet in the pages.
+# Not opted in, on purpose: /category/*, /context/* (live data views), /a.html (single alerts), /api/* (set in worker.js).
+/
+  ! X-Robots-Tag
+/tv
+  ! X-Robots-Tag
+/tv/
+  ! X-Robots-Tag
+/social
+  ! X-Robots-Tag
+/social/
+  ! X-Robots-Tag
+/about
+  ! X-Robots-Tag
+/about/
+  ! X-Robots-Tag
