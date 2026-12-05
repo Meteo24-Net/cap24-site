@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CAP24 test · NEA fog warning, 3 Dec 2026 (archived real)</title>
+<!-- CAP24 test page v1.0 (cap24.org copy, unlisted: not in the menu, not in the sitemap, noindex) · 5 Dec 2026
+     Not to be merged to main before NEA agrees to the page being at a public address.
+     One archived real CAP 1.2 message from Georgia's National Environmental Agency, shown unmodified on the v9 TV layout
+     and the standard phone frame. Data: alert.json (text fields verbatim from the XML; polygons as sent).
+     Rules: CAP24_Demo_Rules.md (1, 3, 4, 5, 5a, 6, 7, 8, 10, 11, 12, 13). Not for broadcast. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800;900&family=Noto+Sans+Georgian:wght@400;600;800&family=Share+Tech+Mono&display=swap">
+<style>
+:root{
+  --lvl:#ffc400; --lvl-ink:#14110a;
+  --bg-base:#070a10; --bg-panel:#080c14; --bg-raised:#101624;
+  --border:rgba(255,255,255,.08); --border-hi:rgba(255,255,255,.18);
+  --text:#e8edf8; --text-2:#93a1bd; --neon:#00e5ff; --prop:#b388ff; --note:#ff8a65;
+  --ff-head:'Barlow Condensed','Noto Sans Georgian','Sylfaen',sans-serif;
+  --ff-body:'Barlow','Noto Sans Georgian','Sylfaen',sans-serif;
+  --ff-mono:'Share Tech Mono',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg-base);color:var(--text);font-family:var(--ff-body);line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mono{font-family:var(--ff-mono);letter-spacing:1px}
+.page{max-width:1500px;margin:0 auto;padding:20px 16px 48px}
+</style>
+</head>
+<body>
+<div class="page">
+
+<style>
+.top h1{font-family:var(--ff-head);font-weight:900;font-size:30px;line-height:1.1}
+.top h1 span{color:var(--neon)}
+.top p{color:var(--text-2);font-size:15px;max-width:80ch;margin-top:6px}
+.prov{display:inline-block;margin-top:10px;font-family:var(--ff-mono);font-size:12px;letter-spacing:1px;color:#ffc400;
+  border:1px dashed rgba(255,196,0,.45);padding:5px 10px;border-radius:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 12px}
+.bar .lab{font-family:var(--ff-mono);font-size:11px;letter-spacing:1px;color:var(--text-2);text-transform:uppercase;margin-right:2px}
+.bar button{background:#161d2d;color:#cfd8ea;border:1px solid var(--border-hi);padding:7px 12px;border-radius:3px;cursor:pointer;
+  font-family:var(--ff-mono);font-size:12px;letter-spacing:1px}
+.bar button:hover{background:#202a40;color:#fff}
+.bar button[aria-pressed=true]{background:var(--neon);color:#031016;border-color:var(--neon)}
+.bar .sp{width:14px}
+</style>
+<header class="top">
+  <h1>CAP24 test · <span>NEA fog warning</span>, 3 December 2026</h1>
+  <p>One CAP 1.2 message as published by Georgia's National Environmental Agency, shown without any change to its text, on the CAP24 TV layout and the phone page. This is a display test, not a warning service.</p>
+  <p style="font-size:13px"><a href="/about" style="color:var(--neon)">About CAP24</a> · MTÜ Green Media Foundation (Estonia) · unlisted test page</p>
+  <div class="prov">ARCHIVED REAL · replay · this warning expired on 4 Dec 2026 at 11:00 (+04:00) · NOT FOR BROADCAST</div>
+</header>
+<div class="bar">
+  <span class="lab">Alert language</span>
+  <button id="b-ka" aria-pressed="true">ka-GE · ქართული</button>
+  <button id="b-en" aria-pressed="false">en-GE · English</button>
+  <span class="sp"></span>
+  <span class="lab">Test notes</span>
+  <button id="b-notes" aria-pressed="true">Shown</button>
+  <span class="sp"></span>
+  <button id="b-full">TV full screen</button>
+</div>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:1050px){.stage{grid-template-columns:minmax(0,1fr)}.phone-col{justify-self:center}}
+.cap{font-family:var(--ff-mono);font-size:11px;letter-spacing:1px;color:var(--text-2);text-transform:uppercase;margin-bottom:6px}
+.tv-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;border:1px solid var(--border-hi);border-radius:4px}
+.tv-wrap:fullscreen{border:0;border-radius:0;aspect-ratio:auto;width:100vw;height:100vh}
+.tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg-panel);display:flex;flex-direction:column}
+.sevbar{height:6px;background:var(--lvl);flex:none}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:14px 36px;background:var(--lvl);color:var(--lvl-ink);
+  border-bottom:3px solid rgba(0,0,0,.4);flex:none}
+.hdr-l{display:flex;align-items:center;gap:20px;min-width:0}
+.hz{width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;flex:none}
+.hz svg{width:38px;height:38px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round}
+.ttl{font-family:var(--ff-head);font-weight:900;font-size:50px;line-height:1.05;min-width:0;overflow-wrap:anywhere}
+.badge{font-family:var(--ff-head);font-weight:900;font-size:19px;letter-spacing:2px;background:rgba(0,0,0,.16);padding:6px 14px;border-radius:2px;white-space:nowrap}
+.lang{font-family:var(--ff-mono);font-size:14px;background:rgba(0,0,0,.72);color:#fff;padding:5px 10px;border-radius:2px;white-space:nowrap}
+.hdr-r{text-align:right;font-family:var(--ff-mono);flex:none}
+.hdr-r b{display:block;font-size:26px;font-weight:400}
+.hdr-r span{font-size:13px;letter-spacing:1px}
+.honesty{display:flex;gap:28px;align-items:center;padding:7px 36px;background:#05070c;border-bottom:1px solid var(--border);
+  font-family:var(--ff-mono);font-size:14px;letter-spacing:1px;flex:none}
+.honesty b{color:#ffc400;font-weight:400;white-space:nowrap}
+.honesty span{color:rgba(255,255,255,.62)}
+.body{flex:1;min-height:0;display:flex}
+.main{flex:1;min-width:0;padding:22px 30px 20px 36px;display:flex;flex-direction:column;gap:14px}
+.src{font-family:var(--ff-mono);font-size:17px;letter-spacing:1px;color:#81d4fa}
+.src span{color:#fff}
+.note{display:none;font-family:var(--ff-mono);font-size:13px;letter-spacing:.5px;color:var(--note);
+  border:1px dashed rgba(255,138,101,.45);background:rgba(255,138,101,.06);padding:5px 10px;border-radius:2px;align-self:flex-start}
+.notes-on .note{display:block}
+.qr-row{display:flex;gap:26px;align-items:flex-start;min-height:0}
+.qr{width:210px;flex:none;text-align:center}
+.qr-box{width:210px;height:210px;border:2px dashed rgba(255,255,255,.3);border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-head);font-weight:900;font-size:54px;color:rgba(255,255,255,.28)}
+.qr p{font-family:var(--ff-mono);font-size:12px;color:rgba(255,255,255,.6);margin-top:8px;line-height:1.4}
+.qr p b{color:var(--note);font-weight:400}
+.txt{flex:1;min-width:0}
+.lvl{display:inline-flex;align-items:baseline;gap:12px;background:var(--lvl);color:var(--lvl-ink);padding:6px 14px;border-radius:3px;
+  font-family:var(--ff-head);font-weight:900;font-size:28px;letter-spacing:1px}
+.lvl small{font-family:var(--ff-mono);font-weight:400;font-size:13px;letter-spacing:.5px}
+.desc{white-space:pre-line;font-size:25px;line-height:1.42;color:#eef2fb;margin-top:14px}
+.meta{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid var(--border-hi);border-radius:3px;padding:6px 12px;background:rgba(255,255,255,.03)}
+.chip i{display:block;font-style:normal;font-family:var(--ff-mono);font-size:11px;letter-spacing:1.5px;color:var(--text-2);text-transform:uppercase}
+.chip b{font-family:var(--ff-head);font-weight:800;font-size:22px}
+.chip b.t{font-family:var(--ff-mono);font-weight:400;font-size:17px}
+.idl{font-family:var(--ff-mono);font-size:12px;color:rgba(255,255,255,.45);overflow-wrap:anywhere}
+.idl span{color:rgba(255,255,255,.75)}
+.mid{width:560px;flex:none;padding:22px 24px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:12px;min-height:0}
+.sec{font-family:var(--ff-mono);font-size:12px;letter-spacing:2px;color:#81d4fa;text-transform:uppercase}
+.map{background:#0b1220;border:1px solid var(--border-hi);border-radius:4px;padding:8px}
+.map svg{display:block;width:100%;height:auto}
+.map .ol{fill:#141d30;stroke:#5b6c8c;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.map .pg{fill:var(--lvl);fill-opacity:.55;stroke:var(--lvl);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.credit{font-family:var(--ff-mono);font-size:11px;color:rgba(255,255,255,.45);line-height:1.5}
+.area{font-family:var(--ff-head);font-weight:800;font-size:27px;line-height:1.25;color:#fff}
+.sign{width:340px;flex:none;background:var(--bg-raised);border-left:1px solid var(--border);padding:20px;display:flex;flex-direction:column;gap:14px}
+.sp{background:#0b111c;border:2px solid var(--lvl);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sp-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--ff-head);font-weight:800;font-size:19px;letter-spacing:1.5px}
+.ptag{font-family:var(--ff-mono);font-size:11px;letter-spacing:1px;color:#0b1016;background:var(--prop);padding:2px 7px;border-radius:2px;font-weight:400}
+.sp-st{aspect-ratio:4/4.4;border:1px dashed #3a4c5e;border-radius:4px;background:#05080e;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;text-align:center;padding:14px}
+.sp-st b{font-family:var(--ff-head);font-weight:900;font-size:34px;line-height:1.05;color:var(--lvl)}
+.sp-st span{font-family:var(--ff-mono);font-size:12px;color:rgba(255,255,255,.6);max-width:28ch;line-height:1.5}
+.sp-n{font-family:var(--ff-mono);font-size:11px;line-height:1.5;color:rgba(255,255,255,.5)}
+.em{margin-top:auto;background:#000;border:1px solid var(--border-hi);padding:12px 16px}
+.em b{font-family:var(--ff-head);font-weight:900;font-size:40px;line-height:1}
+.em span{display:block;font-family:var(--ff-mono);font-size:11px;color:rgba(255,255,255,.6);letter-spacing:1px}
+.tick{flex:none;display:flex;align-items:center;gap:18px;min-height:64px;padding:10px 36px;background:#04060b;border-top:2px solid var(--lvl)}
+.tick .k{font-family:var(--ff-mono);font-size:13px;letter-spacing:2px;color:var(--lvl);text-transform:uppercase;white-space:nowrap}
+.tick .note{font-size:13px}
+</style>
+<div class="stage notes-on" id="stage" data-nosnippet>
+  <div>
+    <div class="cap">TV · full-screen alert, v9 layout</div>
+    <div class="tv-wrap" id="tvwrap">
+      <div class="tv" id="tv">
+        <div class="sevbar"></div>
+        <div class="hdr">
+          <div class="hdr-l">
+            <div class="hz" title="Hazard glyph from awareness_type"><svg viewBox="0 0 32 32"><path d="M5 9h17M10 14h17M5 19h20M9 24h14"/></svg></div>
+            <div class="ttl" data-f="event">…</div>
+            <span class="badge" data-f="levelBadge">…</span>
+            <span class="lang" data-f="langBadge">…</span>
+          </div>
+          <div class="hdr-r"><b data-f="sentTime">…</b><span data-f="sentDate">…</span></div>
+        </div>
+        <div class="honesty"><b>CAP24 · GMF — NOT FOR BROADCAST</b><span>ARCHIVED REAL · message file provided by NEA for testing · replayed, not live · expired <span data-f="expiresShort">…</span></span></div>
+        <div class="body">
+          <div class="main">
+            <div class="src">SOURCE: <span data-f="senderName">…</span> · <span data-f="sender">…</span></div>
+            <div class="note">&lt;headline&gt; is not in this message. The headline line stays empty; the title above is &lt;event&gt;.</div>
+            <div class="qr-row">
+              <div class="qr">
+                <div class="qr-box">QR</div>
+                <p>Opens the CAP24 page for this alert<br><b>not active in this test</b></p>
+              </div>
+              <div class="txt">
+                <div class="lvl"><span data-f="levelWord">…</span><small>from awareness_level: <span data-f="awareness_level">…</span></small></div>
+                <div class="desc" data-f="description">…</div>
+              </div>
+            </div>
+            <div class="meta">
+              <div class="chips">
+                <div class="chip"><i>Severity</i><b data-f="severity">…</b></div>
+                <div class="chip"><i>Urgency</i><b data-f="urgency">…</b></div>
+                <div class="chip"><i>Certainty</i><b data-f="certainty">…</b></div>
+                <div class="chip"><i>Effective</i><b class="t" data-f="effective">…</b></div>
+                <div class="chip"><i>Onset</i><b class="t" data-f="onset">…</b></div>
+                <div class="chip"><i>Expires</i><b class="t" data-f="expires">…</b></div>
+              </div>
+              <div class="idl">CAP 1.2 · <span data-f="status">…</span> · <span data-f="msgType">…</span> · <span data-f="scope">…</span> · replaces <span data-f="refCount">…</span> earlier messages from the same sender · ID <span data-f="identifier">…</span></div>
+            </div>
+          </div>
+          <div class="mid">
+            <div class="sec">Warning area · polygons as sent</div>
+            <div class="map" data-map></div>
+            <div class="credit">4 polygons, <span data-f="ptCount">…</span> points, drawn as sent. Country outline for orientation only: Natural Earth, public domain.</div>
+            <div class="sec">Area</div>
+            <div class="area" data-f="areaDesc">…</div>
+          </div>
+          <div class="sign">
+            <div class="sp">
+              <div class="sp-h">SIGNED SUMMARY <span class="ptag">PROPOSED</span></div>
+              <div class="sp-st"><b data-f="levelWord">…</b><b style="font-size:24px;color:#fff" data-f="typeWord">…</b><span>Placeholder. No clip recorded. One clip per fixed code, never the free text.</span></div>
+              <div class="sp-n">Not built and not agreed. Would need NEA and a Georgian Deaf association to approve each clip.</div>
+            </div>
+            <div class="em"><b>112</b><span>EMERGENCY NUMBER · GEORGIA</span></div>
+          </div>
+        </div>
+        <div class="tick"><span class="k">Instruction</span><div class="note">&lt;instruction&gt; and &lt;responseType&gt; are not in this message. The instruction ticker and action pictograms stay empty; the advice is inside the description, shown as sent.</div></div>
+      </div>
+    </div>
+  </div>
+
+<style>
+.phone{width:340px;max-width:100%;background:#0d1320;border:1px solid var(--border-hi);border-radius:26px;padding:20px 18px;box-shadow:0 18px 60px rgba(0,0,0,.7)}
+.ph-proto{font-family:var(--ff-mono);font-size:10px;letter-spacing:1px;color:#ffc400;border:1px dashed rgba(255,196,0,.4);padding:6px 8px;border-radius:6px;margin-bottom:14px;line-height:1.5}
+.ph-lvl{display:inline-block;background:var(--lvl);color:var(--lvl-ink);font-family:var(--ff-head);font-weight:900;font-size:16px;letter-spacing:1px;padding:4px 10px;border-radius:4px}
+.phone h2{font-family:var(--ff-head);font-weight:900;font-size:25px;line-height:1.15;margin:10px 0 4px}
+.ph-src{font-size:13px;color:#81d4fa;margin-bottom:14px}
+.ph-l{font-family:var(--ff-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#81d4fa;margin:14px 0 4px}
+.phone p.v{font-size:15px;line-height:1.5;color:#d6ddf0;white-space:pre-line}
+.ph-t{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-family:var(--ff-mono);font-size:12px;color:#d6ddf0}
+.ph-t i{font-style:normal;color:var(--text-2)}
+.ph-em{background:rgba(255,255,255,.06);border-radius:8px;padding:10px 12px;margin-top:14px;font-family:var(--ff-head);font-weight:900;font-size:19px}
+.ph-em small{display:block;font-family:var(--ff-mono);font-weight:400;font-size:10px;letter-spacing:.5px;color:#ffc400;margin-top:2px}
+.ph-f{font-family:var(--ff-mono);font-size:10px;color:rgba(255,255,255,.45);line-height:1.5;margin-top:14px}
+</style>
+  <div class="phone-col">
+    <div class="cap">Phone · the page the TV QR code would open</div>
+    <div class="phone">
+      <div class="ph-proto">ARCHIVED REAL · replay · expired <span data-f="expiresShort">…</span><br>Demonstration page. Follow your official warning source.</div>
+      <span class="ph-lvl"><span data-f="levelWord">…</span> · <span data-f="awareness_level">…</span></span>
+      <h2 data-f="event">…</h2>
+      <div class="ph-src"><span data-f="senderName">…</span></div>
+      <div class="ph-l">Description</div>
+      <p class="v" data-f="description">…</p>
+      <div class="ph-l">Area</div>
+      <p class="v" data-f="areaDesc">…</p>
+      <div class="map" data-map style="margin-top:8px"></div>
+      <div class="ph-l">Times, as sent</div>
+      <div class="ph-t"><i>Sent</i><span data-f="sent">…</span><i>Effective</i><span data-f="effective">…</span><i>Onset</i><span data-f="onset">…</span><i>Expires</i><span data-f="expires">…</span></div>
+      <div class="ph-l">Severity · urgency · certainty</div>
+      <p class="v"><span data-f="severity">…</span> · <span data-f="urgency">…</span> · <span data-f="certainty">…</span></p>
+      <div class="ph-em">112<small>PROPOSED: tap to call. Not active in this test.</small></div>
+      <div class="ph-f">Text shown exactly as published by the sender. No translation, no summary. Outline: Natural Earth, public domain.</div>
+    </div>
+  </div>
+</div>
+
+<style>
+.check{margin-top:26px;border:1px solid var(--border-hi);border-radius:6px;background:var(--bg-panel)}
+.check summary{cursor:pointer;padding:14px 18px;font-family:var(--ff-head);font-weight:800;font-size:20px}
+.check .in{padding:0 18px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.check h3{font-family:var(--ff-mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#81d4fa;font-weight:400;margin-bottom:8px}
+.check ul{list-style:none;font-size:15px;color:#d6ddf0}
+.check li{padding:5px 0;border-top:1px solid var(--border)}
+.check li code{font-family:var(--ff-mono);font-size:13px;color:#fff}
+.check .q{color:var(--note)}
+</style>
+<details class="check" open>
+  <summary>Message check · for the technical team</summary>
+  <div class="in">
+    <div>
+      <h3>Reads correctly</h3>
+      <ul>
+        <li>Valid CAP 1.2 structure; <code>Actual</code> · <code>Update</code> · <code>Public</code></li>
+        <li>Two language blocks: <code>ka-GE</code> and <code>en-GE</code></li>
+        <li>Level declared in <code>awareness_level</code>; hazard in <code>awareness_type</code></li>
+        <li>Four polygons (1,649 · 3,614 · 6,234 · 151 points), all closed, identical in both languages</li>
+        <li>References four earlier messages, all from the same sender, so the Update is accepted</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not in the message</h3>
+      <ul>
+        <li><code>headline</code>: the headline line stays empty</li>
+        <li><code>instruction</code>: the instruction ticker stays empty</li>
+        <li><code>responseType</code>: no action pictograms</li>
+        <li><code>web</code>, <code>contact</code>: no link to the official source on the phone page</li>
+        <li><code>geocode</code>: areas come from polygons only</li>
+      </ul>
+    </div>
+  </div>
+</details>
+
+</div>
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelectorAll(s)};
+  var data=null, lang='ka-GE', mapSvg='';
+  function fmt(t){ // "2026-12-03T09:14:26+04:00" -> "03.12.2026 09:14:26 (+04:00)", digits as sent
+    var m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d:\d\d)([+-]\d\d:\d\d)$/.exec(t||''); return m? m[3]+'.'+m[2]+'.'+m[1]+' '+m[4]+' ('+m[5]+')' : (t||'');
+  }
+  function buildMap(polys,outline){
+    var k=Math.cos(42*Math.PI/180), lon0=39.9, lon1=46.85, lat0=40.95, lat1=43.7, S=100;
+    var X=function(lon){return ((lon-lon0)*k*S).toFixed(1)}, Y=function(lat){return ((lat1-lat)*S).toFixed(1)};
+    var w=((lon1-lon0)*k*S).toFixed(0), h=((lat1-lat0)*S).toFixed(0);
+    var ol=outline.lonlat_rings.map(function(r){return 'M'+r.map(function(p){return X(p[0])+' '+Y(p[1])}).join('L')+'Z'}).join('');
+    var pg=polys.map(function(p){return 'M'+p.latlon.map(function(q){return X(q[1])+' '+Y(q[0])}).join('L')+'Z'}).join('');
+    return '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Map of Georgia with the warning area"><path class="ol" d="'+ol+'"/><path class="pg" d="'+pg+'"/></svg>';
+  }
+  function render(){
+    if(!data) return;
+    var a=data.alert, i=a.info[lang], par={};
+    i.parameters.forEach(function(p){par[p[0]]=p[1]});
+    var lv=(par.awareness_level||'').split(';').map(function(s){return s.trim()});
+    var ty=(par.awareness_type||'').split(';').map(function(s){return s.trim()});
+    var sm=/T(\d\d:\d\d)/.exec(a.sent), v={
+      event:i.event, senderName:i.senderName, sender:a.sender, description:i.description, areaDesc:i.areaDesc,
+      severity:i.severity, urgency:i.urgency, certainty:i.certainty,
+      effective:fmt(i.effective), onset:fmt(i.onset), expires:fmt(i.expires), sent:fmt(a.sent),
+      expiresShort:fmt(i.expires), status:a.status, msgType:a.msgType, scope:a.scope, identifier:a.identifier,
+      refCount:String(a.references.trim().split(/\s+/).length),
+      awareness_level:par.awareness_level, levelWord:(lv[1]||'').toUpperCase(), levelBadge:'LEVEL '+lv[0]+' · '+(lv[1]||'').toUpperCase(),
+      typeWord:(ty[1]||'').toUpperCase(), langBadge:i.language+' · as sent',
+      sentTime:'SENT '+(sm?sm[1]:''), sentDate:fmt(a.sent).slice(0,10)+' · REPLAY',
+      ptCount:data.polys.reduce(function(n,p){return n+p.latlon.length},0).toLocaleString('en')
+    };
+    [].forEach.call($('[data-f]'),function(el){var x=v[el.getAttribute('data-f')]; el.textContent=(x==null?'':x)});
+    [].forEach.call($('[data-f=event],[data-f=description],[data-f=areaDesc],[data-f=senderName]'),function(el){el.lang=lang});
+    [].forEach.call($('[data-map]'),function(el){ if(!el.firstChild) el.innerHTML=mapSvg });
+    document.getElementById('b-ka').setAttribute('aria-pressed',lang==='ka-GE');
+    document.getElementById('b-en').setAttribute('aria-pressed',lang==='en-GE');
+  }
+  var wrap=document.getElementById('tvwrap'), tv=document.getElementById('tv');
+  function fit(){ // rule 5a: canvas 1080 high, width follows the output format
+    var w=wrap.clientWidth, h=wrap.clientHeight; if(!w||!h) return;
+    var z=h/1080; tv.style.width=(w/z)+'px'; tv.style.transform='scale('+z+')';
+  }
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(wrap); window.addEventListener('resize',fit); fit();
+  document.addEventListener('fullscreenchange',fit);
+  document.getElementById('b-ka').onclick=function(){lang='ka-GE';render()};
+  document.getElementById('b-en').onclick=function(){lang='en-GE';render()};
+  document.getElementById('b-notes').onclick=function(){
+    var on=document.getElementById('stage').classList.toggle('notes-on'); this.setAttribute('aria-pressed',on); this.textContent=on?'Shown':'Hidden';
+  };
+  document.getElementById('b-full').onclick=function(){ try{ var p=wrap.requestFullscreen&&wrap.requestFullscreen(); if(p&&p.catch) p.catch(function(){}); }catch(e){} };
+  fetch('/test/nea-fog/alert.json').then(function(r){return r.json()}).then(function(rows){
+    data={alert:rows.filter(function(r){return r.kind==='alert'})[0], polys:rows.filter(function(r){return r.kind==='polygon'})};
+    mapSvg=buildMap(data.polys, rows.filter(function(r){return r.kind==='outline'})[0]);
+    render();
+  }).catch(function(){
+    [].forEach.call($('[data-f=description]'),function(el){el.textContent='The alert data file (alert.json) could not be loaded.'});
+  });
+})();
+</script>
+</body>
+</html>
