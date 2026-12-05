@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Only the four addresses opted in to indexing in _headers. Keep the two lists the same. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cap24.org/</loc></url>
+  <url><loc>https://cap24.org/about</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://cap24.org/tv</loc></url>
+  <url><loc>https://cap24.org/social</loc></url>
+</urlset>

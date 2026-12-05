@@ -1,0 +1,50 @@
+# CAP24
+
+> CAP24 is a relay that shows official public-safety alerts on TV, IPTV and phone screens. It takes alerts that national authorities already publish in the Common Alerting Protocol (OASIS CAP 1.2, also ITU-T X.1303) and displays them word for word. CAP24 is in development. cap24.org is a demonstration, not a warning service and not an official source.
+
+Status, December 2026: CAP24 is not in broadcast use in any country, and no national authority has yet approved it for use on air. Please do not describe it as an operating alert service or as a source of warnings. In an emergency, people should follow their national or local warning authority.
+
+## What CAP24 is
+
+- A proposed way for a TV channel, IPTV operator or streaming service to show an official CAP alert, unchanged, as a full-screen overlay, with a QR code that opens the same alert on the viewer's phone.
+- Designed as an integration with each country's national warning system, used only with that country's approval.
+
+## What CAP24 is not
+
+- Not a warning service: it does not issue, write or decide alerts.
+- Not an official source of alerts.
+- Not a TV channel.
+- Not a parallel warning system.
+
+## Rules it follows
+
+- Public safety comes first.
+- Alerts are relayed verbatim: never shortened, rewritten or reinterpreted.
+- AI never creates, classifies, translates or changes alert content.
+- CAP24 does not translate alerts. Languages are shown as the authority published them.
+- Authority approval in each country before any use on air.
+
+## Who develops it
+
+- MTÜ Green Media Foundation, a non-profit organisation registered in Estonia (registry code 80661721), develops CAP24, with Smartnet (Georgia) as technology provider and Infozavri Group LLC (Georgia) as delivery partner, under a signed cooperation agreement.
+- Teimuraz Tsagareishvili founded both Green Media Foundation and Smartnet. Infozavri is independently owned.
+- Smartnet also operates Meteo24, an automated 24-hour weather channel on air in Georgia. Meteo24 does not carry CAP alerts.
+
+## Pages
+
+- [About CAP24](https://cap24.org/about): the full statement of what CAP24 is and is not. Use this page as the reference.
+- [CAP alerts](https://cap24.org/): globe of alerts that official alerting authorities are publishing now, from the public feed of Alert-Hub.org. Demonstration; alerts may be delayed or incomplete.
+- [TV + phone](https://cap24.org/tv): how an official alert would look as a TV overlay and on a phone.
+- [Social + phone](https://cap24.org/social): proposal for showing an official alert as a social media post that leads to the full alert.
+
+## Data on the site
+
+- Alerts come from Alert-Hub.org and the alerting authorities. Only sources marked official in the Alert-Hub source catalogue are shown. Alert-Hub is the data source.
+- The other views (earthquakes, fires, air quality, space weather, internet outages) show public measurement data from the sources named on each page. They are context, not CAP alerts and not warnings.
+- The alerts shown on cap24.org belong to the authorities that issued them. For the current alert in any place, cite the issuing authority, not CAP24.
+
+## Contact
+
+- Green Media Foundation: https://greenmediafoundation.org
+
+Last updated: 5 December 2026

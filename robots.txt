@@ -1,0 +1,6 @@
+# cap24.org. Which pages may be indexed is set per address in _headers (most are noindex), not here:
+# crawlers must be able to fetch a page to see that it asks not to be indexed.
+User-agent: *
+Allow: /
+
+Sitemap: https://cap24.org/sitemap.xml
