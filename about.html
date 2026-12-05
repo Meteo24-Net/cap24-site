@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About CAP24 — relaying official CAP alerts to TV and phone screens</title>
+<meta name="description" content="CAP24 is a relay that shows official CAP 1.2 public alerts on TV, IPTV and phone screens. It is in development and is not a warning service.">
+<link rel="canonical" href="https://cap24.org/about">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CAP24">
+<meta property="og:url" content="https://cap24.org/about">
+<meta property="og:title" content="About CAP24 — relaying official CAP alerts to TV and phone screens">
+<meta property="og:description" content="What CAP24 is, what it is not, how it works, who develops it and where it stands today. In development; not a warning service.">
+<meta name="twitter:card" content="summary">
+<!--
+  CAP24 "About" page, v0.1 draft for review, 5 Dec 2026. MTÜ Green Media Foundation (reg. 80661721).
+  Purpose: one static page, readable without JavaScript, that states what CAP24 is and is not.
+  It is the reference text for search engines and AI assistants; llms.txt and the JSON-LD below repeat it and must
+  be changed together with it.
+  Rules: no relationship stated higher than it is; no authority named as approving; no pricing; nothing unbuilt
+  described as built. No og:image yet (needs a 1200 x 630 image without live alert content).
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NGO",
+      "@id": "https://greenmediafoundation.org/#organization",
+      "name": "MTÜ Green Media Foundation",
+      "alternateName": "Green Media Foundation",
+      "url": "https://greenmediafoundation.org",
+      "identifier": {
+        "@type": "PropertyValue",
+        "name": "Estonian registry code",
+        "value": "80661721"
+      },
+      "address": { "@type": "PostalAddress", "addressCountry": "EE" },
+      "founder": { "@type": "Person", "name": "Teimuraz Tsagareishvili" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://cap24.org/#website",
+      "url": "https://cap24.org/",
+      "name": "CAP24",
+      "description": "Demonstration of how official CAP alerts can appear on TV, phone and accessible screens. Not a warning service.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://greenmediafoundation.org/#organization" }
+    },
+    {
+      "@type": "AboutPage",
+      "@id": "https://cap24.org/about#page",
+      "url": "https://cap24.org/about",
+      "name": "About CAP24",
+      "isPartOf": { "@id": "https://cap24.org/#website" },
+      "about": { "@id": "https://greenmediafoundation.org/#organization" },
+      "inLanguage": "en",
+      "dateModified": "2026-12-05"
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  /* Colours, type and header copied from index.html: change them there first, then here. */
+  :root {
+    --bg-base: #070a10;
+    --bg-panel: rgba(8,12,20,0.97);
+    --border: rgba(255,255,255,0.08);
+    --border-hi: rgba(255,255,255,0.18);
+    --text: #e8edf8;
+    --text-dim: #9aa6bd;
+    --neon: #00e5ff;
+    --ff-body: 'Barlow', 'Noto Sans', 'Noto Sans Georgian', system-ui, sans-serif;
+    --ff-head: 'Barlow Condensed', 'Noto Sans', 'Noto Sans Georgian', system-ui, sans-serif;
+    --ff-mono: 'Share Tech Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg-base); color: var(--text); font-family: var(--ff-body); font-size: 16px; line-height: 1.45; }
+  a { color: var(--neon); }
+  a:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+
+  .demo-banner { position: sticky; top: 0; z-index: 50; background: #1a1205; border-bottom: 1px solid #5a4410; color: #ffe3a1; font-size: 14px; padding: 8px 16px; text-align: center; }
+  .demo-banner strong { color: #fff; font-weight: 600; }
+
+  header.site { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand a { color: inherit; text-decoration: none; }
+  .brand .word { font-family: var(--ff-head); font-weight: 700; font-size: 28px; letter-spacing: 0.04em; }
+  .brand .word span { color: var(--neon); }
+  .brand .tag { font-family: var(--ff-mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .by { font-size: 13px; color: var(--text-dim); text-align: right; }
+  nav.modes { display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; padding: 3px; }
+  nav.modes a { color: var(--text); text-decoration: none; font-size: 14px; padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
+  nav.modes a:hover { background: rgba(255,255,255,0.06); }
+  nav.modes a[aria-current="page"] { background: var(--neon); color: #04121a; font-weight: 600; }
+
+  main { max-width: 780px; padding: 28px 24px 40px; }
+  h1 { font-family: var(--ff-head); font-weight: 600; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; margin: 0 0 14px; }
+  h2 { font-family: var(--ff-head); font-weight: 600; font-size: 24px; line-height: 1.15; margin: 34px 0 8px; }
+  p, li { font-size: 16.5px; line-height: 1.55; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  .lead { font-size: 18.5px; color: var(--text); }
+  .status { border: 1px solid var(--border-hi); border-left: 3px solid #ffc400; border-radius: 6px; padding: 12px 14px; margin: 18px 0 0; background: var(--bg-panel); }
+  .status p:last-child { margin: 0; }
+  .updated { font-family: var(--ff-mono); font-size: 12.5px; color: var(--text-dim); margin-top: 30px; }
+
+  footer { border-top: 1px solid var(--border); padding: 20px 24px 40px; font-size: 13px; color: var(--text-dim); display: grid; gap: 8px; max-width: 1100px; }
+  footer p { margin: 0; font-size: 13px; line-height: 1.45; }
+  footer .signoff { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); text-align: center; letter-spacing: 0.02em; }
+  footer .signoff a { color: inherit; }
+  footer .signoff .heart { color: #ff5c7a; }
+  @media (max-width: 720px) {
+    header.site { padding: 12px 16px; }
+    .by { display: none; }
+    main { padding: 22px 16px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner" role="note">
+  <strong>Demonstration.</strong> CAP24 is not a warning service. Always follow your official warning source.
+</div>
+
+<header class="site">
+  <div class="brand">
+    <div class="word"><a href="/">CAP<span>24</span></a></div>
+    <div class="tag">Official alerts · every screen</div>
+  </div>
+  <nav class="modes" aria-label="Views">
+    <a href="/">CAP alerts</a>
+    <a href="/tv">TV + phone</a>
+    <a href="/social">Social + phone</a>
+    <a href="/category/met">Weather</a>
+    <a href="/context/space">Space weather</a>
+    <a href="/context/air">Air quality</a>
+    <a href="/context/seismic">Earthquakes</a>
+    <a href="/context/fires">Fires</a>
+    <a href="/context/internet">Internet</a>
+    <a href="/about" aria-current="page">About</a>
+  </nav>
+  <div class="by">A Green Media Foundation demonstration</div>
+</header>
+
+<main>
+  <h1>About CAP24</h1>
+
+  <p class="lead">CAP24 is a relay that shows official public-safety alerts on TV, IPTV and phone screens. It takes alerts that national authorities already publish in the Common Alerting Protocol (OASIS CAP 1.2, also ITU-T X.1303) and displays them word for word, as a full-screen overlay on a television channel and as a page on the viewer's phone.</p>
+
+  <div class="status">
+    <p><strong>Status, December 2026.</strong> CAP24 is in development. This website is a demonstration. CAP24 is not in broadcast use in any country, and no national authority has yet approved it for use on air.</p>
+  </div>
+
+  <h2>What problem does CAP24 address?</h2>
+  <p>Many alerting authorities publish their warnings in CAP, a standard format that any system can read. Most of the work on delivering those warnings to the public has gone into mobile phones, through cell broadcast and SMS. Television, IPTV and streaming services often have no standard way to carry the same official alert, so a viewer watching a screen may not see it.</p>
+  <p>CAP24 is a proposal for filling that gap: a way for a broadcaster to show the official alert, unchanged, on the screen people are already watching.</p>
+
+  <h2>What CAP24 is not</h2>
+  <ul>
+    <li><strong>Not a warning service.</strong> CAP24 does not issue, write or decide alerts. Only the responsible authorities do that.</li>
+    <li><strong>Not an official source.</strong> In an emergency, follow your national or local warning authority.</li>
+    <li><strong>Not a TV channel.</strong> It is an overlay that a channel or operator adds to its own output.</li>
+    <li><strong>Not a parallel warning system.</strong> It is designed to work as an integration with each country's national warning system, and only with that country's approval.</li>
+  </ul>
+
+  <h2>How does it work?</h2>
+  <p>CAP24 reads an alert from the authority's official CAP feed. While the alert is in force, an overlay covers the whole television screen and shows the alert text as the authority wrote it, with the authority's name. A QR code on the screen opens the same alert on a phone, where the viewer can read it in full.</p>
+  <p>The demonstration also shows two proposals that are not finished: a signed summary for deaf viewers, where the sign-language clips are placeholders until they are recorded and approved, and a way to show an official alert as a social media post that leads to the full alert.</p>
+
+  <h2>What rules does CAP24 follow?</h2>
+  <ul>
+    <li><strong>Public safety comes first.</strong> Every design decision yields to it.</li>
+    <li><strong>Alerts are relayed verbatim.</strong> The text is never shortened, rewritten or reinterpreted.</li>
+    <li><strong>No AI in the alert content.</strong> AI never creates, classifies, translates or changes alert content.</li>
+    <li><strong>No translation by CAP24.</strong> Languages are shown as the authority published them. Any further localisation belongs to the broadcaster, under local legal review.</li>
+    <li><strong>Authority approval in each country</strong> before any use on air.</li>
+  </ul>
+
+  <h2>What does this website show?</h2>
+  <p>The <a href="/">globe</a> shows alerts that official alerting authorities are publishing now, taken from the public feed of <a href="https://alert-hub.org" rel="noopener">Alert-Hub.org</a>. Only sources marked official in the Alert-Hub source catalogue are shown. Alerts may be delayed or incomplete. The <a href="/tv">TV + phone</a> and <a href="/social">Social + phone</a> pages show how one of those alerts would look on each screen.</p>
+  <p>The other views (earthquakes, fires, air quality, space weather, internet outages) show public measurement data from the sources named on each page. They are context, not CAP alerts and not warnings.</p>
+
+  <h2>Who develops CAP24?</h2>
+  <p>CAP24 is developed by MTÜ Green Media Foundation, a non-profit organisation registered in Estonia (registry code 80661721), with Smartnet (Georgia) as technology provider and Infozavri Group LLC (Georgia) as delivery partner. The three organisations work under a signed cooperation agreement.</p>
+  <p>Teimuraz Tsagareishvili founded both Green Media Foundation and Smartnet. Infozavri is independently owned.</p>
+  <p>Smartnet also operates Meteo24, an automated 24-hour weather channel on air in Georgia. Meteo24 does not carry CAP alerts.</p>
+
+  <h2>What is open?</h2>
+  <p>Green Media Foundation intends to share the visual layer of CAP24 (the overlay layout and the visual language for alerts) openly with the CAP community, accessibility groups and manufacturers. The relay infrastructure, the authority panel and the QR-to-phone bridge belong to Smartnet.</p>
+
+  <h2>Contact</h2>
+  <p>Alerting authorities, broadcasters and accessibility organisations can reach the project through <a href="https://greenmediafoundation.org" rel="noopener">greenmediafoundation.org</a>.</p>
+
+  <p class="updated">Last updated: 5 December 2026</p>
+</main>
+
+<footer>
+  <p><strong>Who.</strong> CAP24 is developed by MTÜ Green Media Foundation (Estonia, registry 80661721), with Smartnet (Georgia) as technology provider and Infozavri Group LLC (Georgia) as delivery partner. Teimuraz Tsagareishvili founded Green Media Foundation and Smartnet; Infozavri is independently owned.</p>
+  <p>This page describes a demonstration, not a warning service and not an official source.</p>
+  <p class="signoff"><a href="https://greenmediafoundation.org" rel="noopener">A Green Media Foundation project</a> · Technology by Smartnet · Made with <span class="heart" role="img" aria-label="love">♥</span> in Estonia</p>
+</footer>
+
+</body>
+</html>
