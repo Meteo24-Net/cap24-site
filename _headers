@@ -8,6 +8,9 @@
 # Not opted in, on purpose: /category/*, /context/* (live data views), /a.html (single alerts), /api/* (set in worker.js).
 /
   ! X-Robots-Tag
+# The home address is matched as /index.html by Cloudflare (checked on cap24.org, 5 Dec 2026), so it needs this line too.
+/index.html
+  ! X-Robots-Tag
 /tv
   ! X-Robots-Tag
 /tv/
