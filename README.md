@@ -17,7 +17,6 @@ One-page demonstration of how official CAP alerts can appear on screen. Not a wa
 - `llms.txt` — plain-text statement for AI assistants of what CAP24 is and is not, written from `about.html`: change both together
 - `_headers` — indexing, per address: everything asks search engines not to index it, except the four explanatory addresses opted in there (`/`, `/tv`, `/social`, `/about`). A new view stays out of search until it is added to that list. `index.html` repeats the rule in a short script (it serves many addresses); `a.html` keeps its own noindex tag. Containers that hold live alert text carry `data-nosnippet`, so alert text is never shown as a search-result excerpt under CAP24's name
 - `wrangler.jsonc`, `.assetsignore` — Cloudflare Worker that serves the files as a static site (no build step)
-- `netlify.toml` — legacy Netlify setting (no longer the host)
 
 Workflow: test on a branch (each branch can get a Cloudflare preview address), merge to `main` once per review round.
 

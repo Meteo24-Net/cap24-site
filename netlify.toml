@@ -1,4 +1,0 @@
-# Legacy Netlify hosting. Redirects and headers live in _redirects and _headers,
-# which Cloudflare Pages reads too.
-[build]
-  publish = "."
