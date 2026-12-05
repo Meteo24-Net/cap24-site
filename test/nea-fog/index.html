@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>CAP24 test · NEA fog warning, 3 Dec 2026 (archived real)</title>
-<!-- CAP24 test page v1.0 (cap24.org copy, unlisted: not in the menu, not in the sitemap, noindex) · 5 Dec 2026
+<!-- CAP24 test page v1.1 (adds the Social + phone section) (cap24.org copy, unlisted: not in the menu, not in the sitemap, noindex) · 5 Dec 2026
      Not to be merged to main before NEA agrees to the page being at a public address.
      One archived real CAP 1.2 message from Georgia's National Environmental Agency, shown unmodified on the v9 TV layout
      and the standard phone frame. Data: alert.json (text fields verbatim from the XML; polygons as sent).
@@ -234,6 +234,178 @@ body{background:var(--bg-base);color:var(--text);font-family:var(--ff-body);line
   </div>
 </div>
 
+<!-- ── Social + phone (v1.1): the same message drawn as a social post. Post layout follows social.html (GMF-WEB-SOC-001 draft). ── -->
+<style>
+.soc{margin-top:30px}
+.soc h2{font-family:var(--ff-head);font-weight:900;font-size:26px}
+.soc h2 span{color:var(--neon)}
+.soc>p{color:var(--text-2);font-size:15px;max-width:80ch;margin-top:4px}
+.soc-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;margin-top:6px}
+@media (max-width:1050px){.soc-grid{grid-template-columns:minmax(0,1fr)}}
+.soc-fit{position:relative;overflow:hidden;margin:0 auto;border-radius:4px}
+.soc-fit .post{position:absolute;left:0;top:0;transform-origin:0 0}
+.soc-cap{font-family:var(--ff-mono);font-size:11px;color:var(--text-2);text-align:center;margin-top:8px;line-height:1.5;overflow-wrap:anywhere}
+.soc-info{border:1px solid var(--border-hi);border-radius:6px;background:var(--bg-panel);padding:14px 16px}
+.soc-info h3{font-family:var(--ff-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#81d4fa;font-weight:400;margin:12px 0 4px}
+.soc-info h3:first-child{margin-top:0}
+.soc-info p{font-size:14px;color:#d6ddf0}
+.soc-info .warn{color:#ffc400;font-family:var(--ff-mono);font-size:12px;line-height:1.5;border:1px dashed rgba(255,196,0,.45);padding:8px 10px;border-radius:3px;margin-top:14px}
+.post{--c:#607080;--ink:#fff;width:1080px;background:#070a10;color:#e8edf8;border:14px solid var(--c);display:flex;flex-direction:column;font-family:var(--ff-body);overflow:hidden}
+.post.feed4x5{height:1350px}.post.vert{height:1920px}
+.post .strip{flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:10px 30px;background:#000;font-family:var(--ff-mono);font-size:26px;letter-spacing:2px;color:#ffc400}
+.post .strip span:last-child{color:rgba(255,255,255,.75)}
+.post .head{flex:none;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 30px;background:var(--c);color:var(--ink);border-bottom:4px solid rgba(0,0,0,.35)}
+.post .hl{display:flex;align-items:center;gap:22px;min-width:0}
+.post .glyph{width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;flex:none}
+.post .glyph svg{width:54px;height:54px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.post .ev{display:flex;flex-direction:column;gap:4px;min-width:0}
+.post .ev b{font-family:var(--ff-head);font-weight:900;font-size:52px;line-height:1.04;overflow-wrap:break-word}
+.post .ev span{font-family:var(--ff-head);font-weight:700;font-size:36px;line-height:1.05;overflow-wrap:anywhere}
+.post .ev.struck b,.post .ev.struck span{text-decoration:line-through;text-decoration-thickness:4px}
+.post .hr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right;font-family:var(--ff-mono);font-size:24px;flex:none}
+.post .badge{font-size:28px;letter-spacing:2px;background:var(--ink);color:var(--c);padding:6px 14px;border-radius:4px}
+.post .pbody{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;padding:24px 40px 20px;overflow:hidden}
+.post.vert .pbody{padding:18px 150px 14px 40px;gap:14px}
+.post .wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+.post .wm span{transform:rotate(-24deg);font-family:var(--ff-head);font-weight:900;font-size:150px;letter-spacing:6px;white-space:nowrap;color:rgba(255,255,255,.11);border:8px solid rgba(255,255,255,.11);padding:0 36px;border-radius:14px}
+.post .k{font-family:var(--ff-mono);font-size:26px;letter-spacing:3px;color:#81d4fa}
+.post .parea{display:flex;flex-direction:column;gap:4px;flex:none}
+.post .parea b{font-family:var(--ff-head);font-weight:900;font-size:38px;line-height:1.1;color:var(--c);overflow-wrap:anywhere}
+.post .parea span.s{font-family:var(--ff-head);font-weight:700;font-size:30px;line-height:1.1;color:rgba(255,255,255,.82);overflow-wrap:anywhere}
+.post.neutral .parea b{color:#fff}
+.post .ptxt{flex:0 1 auto;min-height:112px;position:relative;display:flex;flex-direction:column;gap:12px;background:#101624;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:22px 26px;overflow:hidden}
+.post .ptxt p{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.post .ptxt p.p1{font-size:30px;line-height:1.24;font-weight:600;color:#fff}
+.post .ptxt p.p2{font-size:28px;line-height:1.25;color:#c9d3ea}
+.post.neutral .ptxt p{color:rgba(255,255,255,.72)}
+.post.vert .ptxt p.p1{font-size:27px}.post.vert .parea b{font-size:33px}.post.vert .parea span.s{font-size:26px}.post.vert .ptxt{padding:16px 22px}
+.post .ptxt .more{display:none;position:absolute;left:0;right:0;bottom:0;padding:40px 26px 14px;background:linear-gradient(transparent,#101624 35%);font-family:var(--ff-mono);font-size:26px;color:#ffc400}
+.post .ptxt.cut .more{display:block}
+.post .times{flex:none;display:flex;gap:18px}
+.post .times>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:10px 20px}
+.post .times b{font-family:var(--ff-head);font-weight:800;font-size:31px;white-space:nowrap;line-height:1.05;color:#fff}
+.post .lev{flex:none;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.5);border:2px solid var(--c);border-radius:8px;padding:16px 22px}
+.post .lev .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.post .lev .row b{font-family:var(--ff-head);font-weight:900;font-size:42px;color:var(--c);text-align:right}
+.post .trip{display:flex;flex-wrap:wrap;gap:8px 36px;font-family:var(--ff-mono);font-size:26px;color:rgba(255,255,255,.85)}
+.post .who{flex:none;font-family:var(--ff-mono);font-size:26px;color:#81d4fa;overflow-wrap:anywhere}
+.post .who em{font-style:normal;color:rgba(255,255,255,.75);margin-right:12px}
+.post .rep{flex:none;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.5);border:2px solid var(--c);border-radius:8px;padding:16px 22px;font-family:var(--ff-mono);font-size:26px}
+.post .rep small{font-size:21px;color:rgba(255,255,255,.72);overflow-wrap:anywhere}
+.post .foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:20px;background:#000;border-top:4px solid var(--c);padding:14px 30px}
+.post .foot .k{color:rgba(255,255,255,.8)}
+.post .foot b{display:block;font-family:var(--ff-head);font-weight:800;font-size:44px;line-height:1.1;color:#fff}
+.post .zone{flex:none;display:flex;padding:0 40px}
+.post .zone>i{flex:1;height:12px;border-radius:3px;background:repeating-linear-gradient(135deg,var(--c) 0 24px,#070a10 24px 48px)}
+.post .ztop{height:236px;align-items:flex-end;padding-bottom:18px}
+.post .zbot{height:336px;align-items:flex-start;padding-top:22px}
+.post .sticker{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 150px 0 40px;text-align:center}
+.post .sticker .say{font-family:var(--ff-head);font-weight:800;font-size:40px;color:#fff}
+.post .sticker .btn{background:#fff;color:#0a0a0a;border-radius:16px;padding:18px 30px;font-family:var(--ff-head);font-weight:800;font-size:38px}
+.post .sticker small{font-family:var(--ff-mono);font-size:22px;color:rgba(255,255,255,.75)}
+</style>
+<section class="soc" data-nosnippet>
+  <h2>Social + phone · <span>the same message as a social post</span></h2>
+  <p>How an alerting authority could publish this message on its own account, drawn only from the CAP fields: event and area in both languages as sent, the description in the selected language. This picture was made by CAP24 for the test. NEA did not publish it.</p>
+  <div class="bar">
+    <span class="lab">Platform</span>
+    <button data-pf="facebook" aria-pressed="true">Facebook</button>
+    <button data-pf="instagram" aria-pressed="false">Instagram</button>
+    <button data-pf="linkedin" aria-pressed="false">LinkedIn</button>
+    <button data-pf="igstories" aria-pressed="false">Instagram Stories</button>
+    <button data-pf="tiktok" aria-pressed="false">TikTok</button>
+    <span class="sp"></span>
+    <span class="lab">Message state</span>
+    <button data-st="expired" aria-pressed="true">Expired · as it stands now</button>
+    <button data-st="sent" aria-pressed="false">As sent · 3 Dec</button>
+  </div>
+  <div class="soc-grid">
+    <div>
+      <div class="soc-fit" id="socFit"></div>
+      <div class="soc-cap" id="socCap"></div>
+    </div>
+    <div class="soc-info">
+      <h3>Format</h3><p id="socSize">…</p>
+      <h3>Where the link goes</h3><p id="socWhere">…</p>
+      <h3>What the link opens</h3><p>The phone page for this alert, shown above beside the TV screen. The picture itself is never a link.</p>
+      <h3>Not in this version</h3><p>Signed version of the post, and video export.</p>
+      <div class="warn">ARCHIVED REAL · TEST. Formats sized for these platforms; not affiliated with or endorsed by them. Not an official publication.</div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var PF={
+    facebook:{name:'Facebook',fmt:'feed',link:'post',size:'1080 × 1350 px (4:5)',where:'In the post text: clickable'},
+    instagram:{name:'Instagram',fmt:'feed',link:'bio',size:'1080 × 1350 px (4:5)',where:'Captions are not clickable: the link goes in the profile'},
+    linkedin:{name:'LinkedIn',fmt:'feed',link:'post',size:'1080 × 1350 px (4:5)',where:'In the post text: clickable'},
+    igstories:{name:'Instagram Stories',fmt:'vert',link:'sticker',size:'1080 × 1920 px (9:16)',where:'Link sticker, placed when publishing'},
+    tiktok:{name:'TikTok',fmt:'vert',link:'bio',size:'1080 × 1920 px (9:16)',where:'In the profile, where the account is allowed a link'}
+  };
+  var pf='facebook', st='expired', D=null, LANG='ka-GE';
+  function el(tag,cls,text,lang){var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; if(lang) n.lang=lang; return n}
+  function fmt(t){var m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d):\d\d([+-]\d\d:\d\d)$/.exec(t||''); return m? m[3]+'.'+m[2]+'.'+m[1]+' '+m[4]+' ('+m[5]+')':(t||'')}
+  var FOG='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h17M10 14h17M5 19h20M9 24h14"/></svg>';
+  var CLOCK='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/></svg>';
+  function build(){
+    var a=D.alert, b1=a.info[LANG], b2=a.info[LANG==='ka-GE'?'en-GE':'ka-GE'], P=PF[pf], vert=P.fmt==='vert', neutral=st==='expired';
+    var par={}; b1.parameters.forEach(function(p){par[p[0]]=p[1]});
+    var post=el('div','post '+(vert?'vert':'feed4x5')+(neutral?' neutral':'')); post.setAttribute('role','img');
+    post.style.setProperty('--c',neutral?'#8a94a6':'#ffc400'); post.style.setProperty('--ink',neutral?'#0b0f18':'#14110a');
+    var strip=el('div','strip'); strip.append(el('span',null,'ARCHIVED REAL · TEST · NOT AN OFFICIAL PUBLICATION'),el('span',null,'CAP24'));
+    var head=el('div','head'); if(neutral){head.style.background='#e8edf8'}
+    var hl=el('div','hl'), g=el('div','glyph'); g.innerHTML=neutral?CLOCK:FOG;
+    var ev=el('div','ev');
+    if(neutral){ev.append(el('b',null,'EXPIRED'),el('span',null,'This warning ended '+fmt(b1.expires)))}
+    else{ev.append(el('b',null,b1.event,b1.language),el('span',null,b2.event,b2.language))}
+    hl.append(g,ev);
+    var hr=el('div','hr'); hr.append(el('span','badge',neutral?'ENDED':a.msgType.toUpperCase()),el('span',null,neutral?'Replay':'Sent '+fmt(a.sent).slice(0,10)));if(!neutral)hr.append(el('span',null,fmt(a.sent).slice(11)));
+    head.append(hl,hr);
+    var body=el('div','pbody');
+    var wm=el('div','wm'); wm.append(el('span',null,'ARCHIVED · TEST')); body.append(wm);
+    if(neutral){var was=el('div','parea'); was.append(el('span','k','ENDED')); var ew=el('div','ev struck'); ew.style.color='rgba(255,255,255,.75)';
+      var eb=el('b',null,b1.event,b1.language); eb.style.fontSize='50px'; var es=el('span',null,b2.event,b2.language); es.style.fontSize='34px'; ew.append(eb,es); was.append(ew); body.append(was)}
+    var area=el('div','parea'); area.append(el('span','k','AREA'),el('b',null,b1.areaDesc,b1.language),el('span','s',b2.areaDesc,b2.language)); body.append(area);
+    var txt=el('div','ptxt'); if(neutral) txt.append(el('span','k','THE WARNING SAID'));
+    txt.append(el('p','p1',b1.description,b1.language),el('div','more','Text continues in the full alert ↓')); body.append(txt);
+    if(neutral){var rep=el('div','rep'); rep.append(el('span','k','MESSAGE'),el('span',null,a.msgType+' sent '+fmt(a.sent)),el('small',null,a.identifier)); body.append(rep)}
+    else{
+      var times=el('div','times'); [['ONSET',b1.onset],['EXPIRES',b1.expires]].forEach(function(x){var d=el('div'); d.append(el('span','k',x[0]),el('b',null,fmt(x[1]))); times.append(d)}); body.append(times);
+      var lev=el('div','lev'), row=el('div','row'); row.append(el('span','k','WARNING LEVEL'),el('b',null,par.awareness_level)); lev.append(row);
+      var trip=el('div','trip'); [['SEVERITY',b1.severity],['URGENCY',b1.urgency],['CERTAINTY',b1.certainty]].forEach(function(x){trip.append(el('span',null,x[0]+': '+String(x[1]).toUpperCase()))}); lev.append(trip); body.append(lev);
+    }
+    var who=el('div','who'); who.append(el('em',null,'ISSUED BY'),document.createTextNode(b1.senderName+' · '+a.sender)); body.append(who);
+    if(vert){
+      var sticker=el('div','sticker');
+      if(P.link==='bio'){sticker.append(el('div','say',neutral?'Current status: link in our profile':'Full alert: link in our profile'),el('small',null,'Open the profile, then tap its link'))}
+      else{sticker.append(el('div','say',neutral?'Tap the link for the current status':'Tap the link for the full alert'),el('div','btn','CAP24.ORG · ALERT'),el('small',null,'Link sticker: added in the app when the authority publishes'))}
+      var zt=el('div','zone ztop'), zb=el('div','zone zbot'); zt.append(el('i')); zb.append(el('i'));
+      post.append(zt,strip,head,body,sticker,zb);
+    }else{
+      var foot=el('div','foot'), l=el('div'); l.append(el('span','k',neutral?'CURRENT STATUS ON YOUR PHONE':'FULL ALERT ON YOUR PHONE'),el('b',null,P.link==='bio'?'Link in our profile':'Link in the post text')); foot.append(l); post.append(strip,head,body,foot);
+    }
+    post.setAttribute('aria-label',['Archived test post,',neutral?'expired state:':'as sent:',b1.event,'—',b1.areaDesc,'—',par.awareness_level,'— issued by',b1.senderName].join(' '));
+    return post;
+  }
+  function draw(){
+    if(!D) return;
+    var P=PF[pf], box=document.getElementById('socFit'), post=build();
+    var h=P.fmt==='vert'?1920:1350, col=box.parentElement.clientWidth||600, w=Math.min(col,P.fmt==='vert'?420:640), k=w/1080;
+    box.replaceChildren(post); post.style.transform='scale('+k+')'; box.style.width=Math.round(1080*k)+'px'; box.style.height=Math.round(h*k)+'px';
+    var t=post.querySelector('.ptxt'); t.classList.toggle('cut',t.scrollHeight>t.clientHeight+2);
+    document.getElementById('socSize').textContent=P.name+' · '+P.size;
+    document.getElementById('socWhere').textContent=P.where;
+    document.getElementById('socCap').textContent=P.name+' · '+P.size+' · '+(st==='sent'?'as sent on 3 Dec 2026':'expired state')+' · from CAP message '+D.alert.identifier;
+    [].forEach.call(document.querySelectorAll('.soc [data-pf]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pf')===pf)});
+    [].forEach.call(document.querySelectorAll('.soc [data-st]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-st')===st)});
+  }
+  [].forEach.call(document.querySelectorAll('.soc [data-pf]'),function(b){b.onclick=function(){pf=b.getAttribute('data-pf');draw()}});
+  [].forEach.call(document.querySelectorAll('.soc [data-st]'),function(b){b.onclick=function(){st=b.getAttribute('data-st');draw()}});
+  window.addEventListener('resize',draw);
+  window.drawSocial=function(data,lang){D=data;LANG=lang;draw()};
+})();
+</script>
+
 <style>
 .check{margin-top:26px;border:1px solid var(--border-hi);border-radius:6px;background:var(--bg-panel)}
 .check summary{cursor:pointer;padding:14px 18px;font-family:var(--ff-head);font-weight:800;font-size:20px}
@@ -308,6 +480,7 @@ body{background:var(--bg-base);color:var(--text);font-family:var(--ff-body);line
     [].forEach.call($('[data-map]'),function(el){ if(!el.firstChild) el.innerHTML=mapSvg });
     document.getElementById('b-ka').setAttribute('aria-pressed',lang==='ka-GE');
     document.getElementById('b-en').setAttribute('aria-pressed',lang==='en-GE');
+    if(window.drawSocial) window.drawSocial(data,lang);
   }
   var wrap=document.getElementById('tvwrap'), tv=document.getElementById('tv');
   function fit(){ // rule 5a: canvas 1080 high, width follows the output format
