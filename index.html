@@ -5,10 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Indexing is set per address in _headers: everything is noindex unless opted in there (/ and /tv for this file).
      The script repeats that rule for crawlers that run JavaScript, in case a header rule is ever missed:
-     this file at any address other than / or /tv asks not to be indexed. -->
-<script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';if(p!=='/'&&p!=='/tv'){var m=document.createElement('meta');m.name='robots';m.content='noindex, nofollow';document.head.appendChild(m);}})();</script>
+     this file at any address other than / or /tv asks not to be indexed. At / and /tv it names the cap24.org address
+     as the canonical one (set by script because one file serves both; no canonical tag may be added in the HTML). -->
+<script>(function(){var p=location.pathname.replace(/\/+$/,'')||'/';if(p!=='/'&&p!=='/tv'){var m=document.createElement('meta');m.name='robots';m.content='noindex, nofollow';document.head.appendChild(m);}else{var c=document.createElement('link');c.rel='canonical';c.href='https://cap24.org'+p;document.head.appendChild(c);}})();</script>
 <title>CAP24 — Official alerts on every screen (demonstration)</title>
 <meta name="description" content="Demonstration of how official CAP alerts can appear on TV, phone and accessible screens. Not a warning service.">
+<!-- Link previews (site-level: this file serves several addresses, so no og:url). No og:image yet. Organisation data: same as about.html, change together. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CAP24">
+<meta property="og:title" content="CAP24 — Official alerts on every screen (demonstration)">
+<meta property="og:description" content="Demonstration of how official CAP alerts can appear on TV, phone and accessible screens. Not a warning service.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NGO",
+      "@id": "https://greenmediafoundation.org/#organization",
+      "name": "MTÜ Green Media Foundation",
+      "alternateName": "Green Media Foundation",
+      "url": "https://greenmediafoundation.org",
+      "identifier": { "@type": "PropertyValue", "name": "Estonian registry code", "value": "80661721" },
+      "address": { "@type": "PostalAddress", "addressCountry": "EE" },
+      "founder": { "@type": "Person", "name": "Teimuraz Tsagareishvili" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://cap24.org/#website",
+      "url": "https://cap24.org/",
+      "name": "CAP24",
+      "description": "Demonstration of how official CAP alerts can appear on TV, phone and accessible screens. Not a warning service.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://greenmediafoundation.org/#organization" }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -362,6 +395,7 @@
     <a href="/context/seismic" data-mode="seismic">Earthquakes</a>
     <a href="/context/fires" data-mode="fires">Fires</a>
     <a href="/context/internet" data-mode="internet">Internet</a>
+    <a href="/about">About</a>
   </nav>
   <div class="by">A Green Media Foundation demonstration</div>
 </header>
