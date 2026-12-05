@@ -8,7 +8,8 @@
 # Not opted in, on purpose: /category/*, /context/* (live data views), /a.html (single alerts), /api/* (set in worker.js).
 /
   ! X-Robots-Tag
-# The home address is matched as /index.html by Cloudflare (checked on cap24.org, 5 Dec 2026), so it needs this line too.
+# Home address: the plain / rule alone did not remove the header on cap24.org (checked 5 Dec 2026). It worked once the
+# two forms below were added; which of them is the one needed was not isolated, so keep all three.
 /index.html
   ! X-Robots-Tag
 https://cap24.org/
