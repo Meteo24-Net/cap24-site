@@ -9,7 +9,17 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/test/api/*"]
+  },
+  // Media Dashboard test build: usage log database, daily retention, Access settings
+  "d1_databases": [{ "binding": "TESTDB", "database_name": "cap24-test", "database_id": "99af9763-102c-43d4-a297-2136d31e1019" }],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "black-salad-9095.cloudflareaccess.com",
+    "ACCESS_AUD": "daf4b8dfd5cfd2b5bc30a233f6e671e84402c065c41b54a093d6ec1c26b98dd2",
+    "ADMIN_EMAILS": "@smartnet.tv",
+    "OBSERVER_DOMAINS": "wmo.int,itu.int,fema.dhs.gov",
+    "SEAT_LIMIT": "50"
   },
   // Needed by "npx wrangler preview" (branch preview builds) since Wrangler 4.165; may stay empty
   "previews": {}

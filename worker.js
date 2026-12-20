@@ -19,9 +19,13 @@ const RANGES = ['7d', '28d'];
 const KEEP_SECONDS = 600;   // one upstream call per range every 10 minutes at most
 const CACHE_VERSION = 3;    // raise when the output format changes, so cached answers from an older version are not served
 
+import { testApi, retention } from './test-api.js';
+
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(retention(env)); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/test/api/')) return testApi(request, env);
     if (url.pathname === '/api/outages') return outages(url, env, ctx);
     if (url.pathname === '/api/ioda') return ioda(url, ctx);
     if (url.pathname === '/api/ddos') return ddos(url, env, ctx);
