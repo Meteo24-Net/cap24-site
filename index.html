@@ -377,9 +377,9 @@
 
   /* Season's greetings: a small Santa at the right of the top panel, beside the headline, never over the globe or the alert list.
      Shown from 15 December to 7 January by the script at the end of <main>, wide screens only, not with reduced motion. */
-  main { position: relative; }
-  .season { position: absolute; top: 6px; right: 28px; width: 130px; height: 130px; pointer-events: none; z-index: 1; display: none; }
-  @media (min-width: 1180px) { .season.on { display: block; } }
+  .by-wrap { display: flex; align-items: center; gap: 10px; }
+  .season { width: 60px; height: 60px; margin: -10px 0; pointer-events: none; display: none; }
+  @media (min-width: 1500px) { .season.on { display: block; } }
   @media (prefers-reduced-motion: reduce) { .season.on { display: none; } }
 </style>
 </head>
@@ -406,7 +406,7 @@
     <a href="/context/internet" data-mode="internet">Internet</a>
     <a href="/about">About</a>
   </nav>
-  <div class="by">A Green Media Foundation demonstration</div>
+  <div class="by-wrap"><img class="season" id="season" alt="" width="60" height="60" decoding="async"><div class="by">A Green Media Foundation demonstration</div></div>
 </header>
 
 <main>
@@ -469,7 +469,6 @@
     </aside>
   </div>
 
-  <img class="season" id="season" alt="" width="130" height="130" decoding="async">
   <script>
     (function () {   // season's greetings: 15 Dec to 7 Jan (visitor's own date); the picture is fetched only in season
       var d = new Date(), m = d.getMonth(), day = d.getDate();
