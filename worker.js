@@ -25,6 +25,11 @@ export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(retention(env)); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.hostname === 'test.cap24.org') {   // open test mode of the Media Dashboard: one page, no sign-in, no API
+      if (url.pathname === '/' || url.pathname === '/index.html')
+        return env.ASSETS.fetch(new Request(`${url.origin}/test/dashboard/`, request));
+      return Response.redirect('https://test.cap24.org/', 302);
+    }
     if (url.pathname.startsWith('/test/api/')) return testApi(request, env);
     if (url.pathname === '/api/outages') return outages(url, env, ctx);
     if (url.pathname === '/api/ioda') return ioda(url, ctx);

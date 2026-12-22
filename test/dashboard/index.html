@@ -3560,7 +3560,18 @@ function trkTick() {
     TRK.dwellPending.set(k, (TRK.dwellPending.get(k) || 0) + 5);
     TRK.dwellTotal.set(k, (TRK.dwellTotal.get(k) || 0) + 5);
 }
+// Open test mode: on test.cap24.org (or with ?open) there is no sign-in, no usage log and no comments.
+// Everything runs in this browser tab; nothing is stored or sent.
+const OPEN = location.hostname === 'test.cap24.org' || new URLSearchParams(location.search).has('open');
 async function trkBoot() {
+    if (OPEN) {
+        TRK.preview = true; TRK.consented = false; $('tab-review').hidden = true; $('consent').hidden = true;
+        document.title = 'CAP24 Media Dashboard · open test mode';
+        const c = $('trk-chip'); c.title = 'Your XML stays in this browser tab: nothing you load or click is stored or sent. The map tiles come from CARTO. Reviewers who want to comment sign in at cap24.org/test/dashboard/';
+        const a = el('a', null, 'Reviewers: sign in'); a.href = 'https://cap24.org/test/dashboard/'; a.style.color = 'inherit';
+        c.replaceChildren('Open test mode · nothing you load is stored or sent · ', a);
+        return;
+    }
     try {
         const r = await fetch(API + '/me', { credentials: 'same-origin' });
         if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error('no server');
