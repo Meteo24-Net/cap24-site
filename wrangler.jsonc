@@ -9,10 +9,11 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/api/*", "/test/api/*"]   // "/" so the worker can answer test.cap24.org
+    "run_worker_first": ["/", "/take-part", "/take-part/", "/take-part.pdf", "/api/*", "/test/api/*"]   // "/" so the worker can answer test.cap24.org
   },
   // Media Dashboard test build: usage log database, daily retention, Access settings
   "d1_databases": [{ "binding": "TESTDB", "database_name": "cap24-test", "database_id": "99af9763-102c-43d4-a297-2136d31e1019" }],
+  "r2_buckets": [{ "binding": "CAPTURES", "bucket_name": "cap24-test-captures" }],
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     "ACCESS_TEAM_DOMAIN": "black-salad-9095.cloudflareaccess.com",

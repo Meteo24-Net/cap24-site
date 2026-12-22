@@ -8,3 +8,4 @@ wrangler.jsonc
 README.md
 worker.js
 test-api.js
+programme-api.js

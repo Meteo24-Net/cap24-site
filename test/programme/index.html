@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take part · CAP24 test programme</title>
+<meta name="description" content="How alerting authorities, IPTV and OTT operators, broadcasters, media and Deaf associations can test their CAP 1.2 alerts on screen at test.cap24.org, join the test programme, send screen captures and work with Green Media Foundation.">
+<link rel="canonical" href="https://test.cap24.org/take-part">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #070a10; --bg-panel: #101624; --border: rgba(255,255,255,0.10); --text: #e8edf8; --text-dim: #9aa6bd;
+    --neon: #00e5ff; --proposed: #b388ff;
+    --ff-body: 'Barlow', 'Noto Sans', system-ui, sans-serif; --ff-head: 'Barlow Condensed', 'Noto Sans', system-ui, sans-serif; --ff-mono: 'Share Tech Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg-base); color: var(--text); font-family: var(--ff-body); font-size: 16px; line-height: 1.5; }
+  a { color: var(--neon); }
+  a:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+  .demo-banner { background: #1a1205; border-bottom: 1px solid #5a4410; color: #ffe3a1; font-size: 14px; padding: 8px 16px; text-align: center; }
+  header.site { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: var(--text); }
+  .brand .word { font-family: var(--ff-head); font-weight: 700; font-size: 28px; letter-spacing: 0.04em; }
+  .brand .word span { color: var(--neon); }
+  .brand .tag { font-family: var(--ff-mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-block; text-decoration: none; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); }
+  .pill.on { background: var(--neon); color: #04121a; font-weight: 600; border-color: var(--neon); }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 24px 48px; }
+  h1 { font-family: var(--ff-head); font-size: 40px; line-height: 1.1; margin: 0 0 10px; }
+  h2 { font-family: var(--ff-head); font-size: 26px; margin: 36px 0 10px; }
+  h3 { font-family: var(--ff-head); font-size: 19px; margin: 18px 0 6px; }
+  .lead { font-size: 19px; color: var(--text); }
+  .dim { color: var(--text-dim); }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 14px 0; }
+  .who div { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 14px; }
+  .who b { display: block; font-family: var(--ff-head); font-size: 17px; margin-bottom: 2px; }
+  ol.steps { padding-left: 22px; } ol.steps li { margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); font-weight: 400; }
+  .consent { background: var(--bg-panel); border-left: 3px solid var(--neon); padding: 12px 14px; border-radius: 4px; font-size: 15px; }
+  .chip { font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--border); border-radius: 3px; padding: 1px 6px; white-space: nowrap; }
+  .chip.ok { color: #7ee2a8; border-color: #2c6b48; }
+  .chip.prop { color: var(--proposed); border: 1px dashed #5e4a8a; }
+  .cta { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-top: 28px; }
+  footer { border-top: 1px solid var(--border); color: var(--text-dim); font-size: 14px; padding: 18px 24px 28px; max-width: 860px; margin: 0 auto; }
+  @media print {
+    :root { --bg-base: #fff; --bg-panel: #f4f6fa; --text: #111; --text-dim: #444; --neon: #006b80; --border: #ccd; }
+    .demo-banner, .actions, .noprint { display: none !important; }
+    header.site { padding: 0 0 8px; } main { padding: 12px 0; } footer { padding: 12px 0; }
+    h2 { break-after: avoid; } table, .consent, .who div { break-inside: avoid; }
+    a { color: var(--neon); text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-banner" role="note"><strong>Test tool.</strong> Nothing you test here airs or is published. It is not a warning service.</div>
+<header class="site">
+  <a class="brand" href="https://cap24.org/"><span class="word">CAP<span>24</span></span><span class="tag">Test programme</span></a>
+  <nav class="actions" aria-label="Links">
+    <a class="pill on" href="https://test.cap24.org/">Open the test tool</a>
+    <a class="pill" href="/take-part.pdf">Download as PDF</a>
+    <a class="pill" href="https://cap24.org/">cap24.org</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Test your CAP alerts on screen, and help shape how they look</h1>
+  <p class="lead">test.cap24.org is a free tool. Load a CAP 1.2 alert you already write and see how it would appear on a TV screen, on a phone and as text only, before anything airs.</p>
+  <p>Green Media Foundation invites alerting authorities, TV and IPTV channels and media to test it, tell us what works and what does not, and work with us on the next versions. The tool runs in your browser: no installation, no account, and your alert never leaves your computer.</p>
+
+  <h2>Who it is for</h2>
+  <div class="who">
+    <div><b>Alerting authorities</b>Met and hydrological services, civil protection and other agencies that publish CAP alerts.</div>
+    <div><b>IPTV and OTT operators</b>Platforms that could show official alerts over any channel they carry.</div>
+    <div><b>Broadcasters and media</b>TV and radio channels and newsrooms that pass alerts to the public.</div>
+    <div><b>Deaf associations</b>Reviewers of the signed-summary panel and of how alerts read without sound.</div>
+  </div>
+
+  <h2>What you can test</h2>
+  <table>
+    <tr><th>Feature</th><th>Status</th><th>Note</th></tr>
+    <tr><td>CAP 1.2 checks of your own alert</td><td><span class="chip ok">Works now</span></td><td>Errors and warnings, line by line</td></tr>
+    <tr><td>TV preview of your alert</td><td><span class="chip ok">Works now</span></td><td>Shown as TEST; never airs</td></tr>
+    <tr><td>Text-only views (crawl, 5G Broadcast text pages)</td><td><span class="chip ok">Works now</span></td><td>Illustrations of published rules, not certified renderings</td></tr>
+    <tr><td>Extra data: parameters, event codes, resources</td><td><span class="chip ok">Works now</span></td><td>Shows which of them the preview uses</td></tr>
+    <tr><td>QR code and sign-language panel switches, colours per warning level</td><td><span class="chip ok">Works now</span></td><td>Presentation only; the alert text never changes</td></tr>
+    <tr><td>Screen capture to save or send to us</td><td><span class="chip ok">Works now</span></td><td>See the method below</td></tr>
+    <tr><td>Signed-summary clips</td><td><span class="chip prop">Proposed</span></td><td>Recorded by Deaf signers and approved by the Deaf association and the authority; none exist yet</td></tr>
+    <tr><td>Connecting your live CAP feed for testing</td><td><span class="chip prop">Proposed</span></td><td>A test route only; next releases</td></tr>
+    <tr><td>Timing, priorities and screen formats per country</td><td><span class="chip prop">Proposed</span></td><td>Next releases</td></tr>
+  </table>
+
+  <h2>How to test</h2>
+  <ol class="steps">
+    <li><b>Open <a href="https://test.cap24.org/">test.cap24.org</a></b> in Chrome, Edge or Firefox on a computer.</li>
+    <li><b>Load an alert.</b> In the card “Test your CAP XML”, paste one CAP 1.2 message or upload the file. To look around first, use “Sample: valid” or “Sample: broken”.</li>
+    <li><b>Check it.</b> “Validate” lists errors and warnings. “Load as test” also puts the alert in the TV preview as a TEST record, in your browser only.</li>
+    <li><b>Look at it.</b> Try the preview, the QR and sign-language switches, the level colours and the text-only views.</li>
+    <li><b>Tell us.</b> Join the test programme if you would like your tests counted, and send us screen captures with your comments.</li>
+  </ol>
+
+  <h2>The test programme</h2>
+  <p>Using the tool records nothing. If your organisation would like its tests counted and its views heard, it can join the test programme: press “Join the test programme” in the tool, give your organisation’s name, type and country and a work email, and accept the text below. Joining is free and you can leave at any time.</p>
+  <p>We use the results to improve the tool and to report on how CAP alerts look on screen across countries. Green Media Foundation may include them in its reports to WMO and ITU.</p>
+  <table>
+    <tr><th>Counted when you have joined</th><th>Never recorded</th></tr>
+    <tr><td>How many tests you run (built-in samples do not count)</td><td>The text or XML of your alerts</td></tr>
+    <tr><td>Whether each alert passed the CAP 1.2 checks, and the number of errors and warnings</td><td>File names</td></tr>
+    <tr><td>The alert’s status and message type (for example Actual, Alert)</td><td>Anything you type into the XML box</td></tr>
+    <tr><td>Your answer to “Did the preview look right?”</td><td>Anything at all before you join</td></tr>
+    <tr><td>Pictures and comments you choose to send</td><td></td></tr>
+  </table>
+  <h3>The consent you give when joining <span class="dim">(version 2026-12-v1)</span></h3>
+  <p class="consent">I agree that Green Media Foundation records, for my organisation: how many tests we run, whether each alert passed the CAP 1.2 checks, the number of errors and warnings, the alert’s status and message type, our ratings, and the pictures and comments we choose to send. The text and XML of alerts are never recorded, but a picture shows what was on our screen and can include alert text. Green Media Foundation may share these results, pictures and comments, with our organisation’s name, type and country, in its reports to WMO and ITU. Our contact details are not shared. We can leave the programme at any time, and our records are then deleted.</p>
+  <table>
+    <tr><th>Who</th><th>Sees</th></tr>
+    <tr><td>Green Media Foundation team</td><td>Everything, including your contact details, which it uses only to reply to you</td></tr>
+    <tr><td>WMO and ITU</td><td>Results, pictures and comments by organisation, with name, type and country; no contact details</td></tr>
+    <tr><td>Everyone</td><td>Only the totals shown in the tool: number of counted tests, organisations and countries</td></tr>
+  </table>
+  <p class="dim">Organisations are listed as they describe themselves until we have confirmed them with you. “Leave programme” in the tool deletes your organisation’s records and pictures. You can also write to us to have them deleted.</p>
+
+  <h2>How to capture and send what you see</h2>
+  <p>A picture of the screen tells us more than a description. The tool has a capture button so you do not need any other software.</p>
+  <ol class="steps">
+    <li>Load your alert as a test so it shows in the preview, with the settings you want us to see.</li>
+    <li>Press <b>Capture screen</b> above the preview. Your browser asks what to share: choose <b>this tab</b>. The tool takes one picture, cuts it to the preview and stops sharing at once.</li>
+    <li>Check the picture. <b>Save picture</b> keeps it on your computer only.</li>
+    <li>If you have joined the programme, choose <b>Works for us</b>, <b>Problem</b> or <b>Idea or change we would like</b>, say what we should look at, and press <b>Send to Green Media Foundation</b>.</li>
+  </ol>
+  <p><b>Good captures</b> show one point each, say what you expected to see, and mention the screen size or device if it matters. Remember that a picture shows the alert text that was on screen: send real alerts only if you are allowed to share them, or use a test copy.</p>
+  <p class="dim">If your browser cannot capture (for example on a phone or tablet), use your device’s own screenshot and email it to <a href="mailto:hello@greenmediafoundation.org">hello@greenmediafoundation.org</a>.</p>
+
+  <h2>Work with us</h2>
+  <p>The tool is a starting point for cooperation. Tell us what your country, channel or audience needs, and we work on it with you:</p>
+  <ul>
+    <li><b>Changes to the visual elements</b>: colours, layout, sizes, languages, the QR code, the sign-language panel, the text-only views.</li>
+    <li><b>Your country profile</b>: which settings an authority would want to own, such as colours per warning level, timing and priorities.</li>
+    <li><b>Testing with your own feed</b>: a test connection to the CAP feed you already publish, in a later release.</li>
+    <li><b>For channels and platforms</b>: how an alert would sit over your programmes and what your viewers need.</li>
+  </ul>
+  <p>Each release says which comments it answers. Write to <a href="mailto:hello@greenmediafoundation.org">hello@greenmediafoundation.org</a>.</p>
+
+  <h2>Ground rules</h2>
+  <ul>
+    <li><b>CAP 1.2 as published.</b> OASIS CAP 1.2, also ITU-T X.1303 bis. The tool asks nothing new of authorities.</li>
+    <li><b>Test only.</b> Nothing you load here reaches a broadcast or a public page.</li>
+    <li><b>No AI in the alert path.</b> Nothing generates, classifies, translates or changes alert content.</li>
+    <li><b>No translation.</b> Each language block is shown as the authority sent it.</li>
+    <li><b>Authority first.</b> Any live use needs each country’s approval and works inside its national warning system, never alongside it.</li>
+    <li><b>Draft, not standard.</b> The previews show CAP24’s current presentation for discussion. Visual rules are for each country, specialists and standards bodies to set.</li>
+  </ul>
+
+  <div class="cta noprint">
+    <b>Ready?</b> <a href="https://test.cap24.org/">Open the test tool</a> · <a href="/take-part.pdf">Download this page as PDF</a> · <a href="mailto:hello@greenmediafoundation.org">Write to us</a>
+  </div>
+</main>
+
+<footer>
+  <p><b>Who.</b> The test tool and programme are run by MTÜ Green Media Foundation, an Estonian non-profit (registry 80661721), lead of the CAP24 consortium with Smartnet (Georgia, technology provider) and Infozavri Group LLC (Georgia, delivery partner). Teimuraz Tsagareishvili founded Green Media Foundation and Smartnet; Infozavri Group is independently owned.</p>
+  <p><b>Your data.</b> Green Media Foundation is responsible for programme data under EU data protection law. Requests go to hello@greenmediafoundation.org.</p>
+  <p>Version 2026-12-v1 · 22 December 2026 · <a href="https://test.cap24.org/take-part">test.cap24.org/take-part</a></p>
+</footer>
+</body>
+</html>

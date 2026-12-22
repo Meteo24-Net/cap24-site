@@ -20,6 +20,7 @@ const KEEP_SECONDS = 600;   // one upstream call per range every 10 minutes at m
 const CACHE_VERSION = 3;    // raise when the output format changes, so cached answers from an older version are not served
 
 import { testApi, retention } from './test-api.js';
+import { programmeApi } from './programme-api.js';
 
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(retention(env)); },
@@ -28,6 +29,11 @@ export default {
     if (url.hostname === 'test.cap24.org') {   // open test mode of the Media Dashboard: one page, no sign-in, no API
       if (url.pathname === '/' || url.pathname === '/index.html')
         return env.ASSETS.fetch(new Request(`${url.origin}/test/dashboard/`, request));
+      if (url.pathname === '/take-part' || url.pathname === '/take-part/')
+        return env.ASSETS.fetch(new Request(`${url.origin}/test/programme/`, request));
+      if (url.pathname === '/take-part.pdf')
+        return env.ASSETS.fetch(new Request(`${url.origin}/test/programme/CAP24-test-programme.pdf`, request));
+      if (url.pathname.startsWith('/api/')) return programmeApi(request, env);
       return Response.redirect('https://test.cap24.org/', 302);
     }
     if (url.pathname.startsWith('/test/api/')) return testApi(request, env);

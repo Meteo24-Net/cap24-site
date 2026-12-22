@@ -13,6 +13,8 @@
 //   OBSERVER_DOMAINS   comma-separated domains with insight access, default "wmo.int,itu.int,fema.dhs.gov"
 //   SEAT_LIMIT         default 50 (Cloudflare free plan); shown in the GMF view only
 
+import { programmeAdmin } from './programme-api.js';
+
 const KINDS = new Set(['click', 'change', 'check', 'consent', 'comment-open']);
 const FB_KINDS = new Set(['works', 'problem', 'idea']);
 const ORG_BY_DOMAIN = { 'wmo.int': 'WMO', 'itu.int': 'ITU', 'fema.dhs.gov': 'FEMA' };
@@ -96,6 +98,8 @@ export async function handle(request, env, email) {
       .bind(email, me.org, me.role, now, now).run();
     return json({ ok: true });
   }
+  // Test programme report (organisations that joined on test.cap24.org): GMF in full, WMO and ITU by organisation.
+  if (path.startsWith('/programme')) return programmeAdmin(path, request, env, me);
   // The usage notice gates recording only; review and tester admin work without it.
   if (!me.row?.consent_at && path !== '/insight' && !path.startsWith('/admin/')) return json({ error: 'consent-required' }, 403);
 

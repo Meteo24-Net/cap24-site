@@ -1663,6 +1663,13 @@ var QRCode;
         .file-in { font-size: 12px; color: var(--muted); }
         .ov { position: fixed; inset: 0; background: rgba(4,6,10,0.82); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 16px; }
         .ov[hidden] { display: none; }
+        .prog { border: 1px dashed var(--line); border-radius: 4px; padding: 8px 10px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .prog .stat { color: var(--muted); }
+        .in { display: block; width: 100%; margin-top: 4px; background: rgba(255,255,255,0.04); color: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 7px 8px; font: inherit; }
+        .consent { display: flex; gap: 8px; align-items: flex-start; line-height: 1.5; }
+        .consent input { margin-top: 4px; }
+        .cap-btn { margin-left: 10px; padding: 2px 8px; font-size: 12px; vertical-align: middle; }
+        .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
         .ov-box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; max-width: 640px; width: 100%; padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow: auto; }
         .ov-box h2 { font-family: var(--ff-head); font-size: 24px; margin: 0; }
         .ov-box p, .ov-box li { font-size: 14px; line-height: 1.5; }
@@ -1749,7 +1756,7 @@ var QRCode;
     <!-- Centre: preview + areas -->
     <section class="col">
         <div class="card">
-            <h2>Air preview · off-air <span class="r" id="pv-prov"></span></h2>
+            <h2>Air preview · off-air <button class="btn cap-btn" id="cap-btn" type="button" onclick="startCapture()" hidden title="Take a picture of this preview to save it or send it to us">Capture screen</button><span class="r" id="pv-prov"></span></h2>
             <div class="pv-banner" id="pv-banner">—</div>
             <div class="preview" id="preview" style="border:none;border-radius:0">
                 <div class="pv-bar" id="pv-bar"></div>
@@ -1891,6 +1898,7 @@ var QRCode;
         <div class="card">
             <h2>Test your CAP XML · validate and preview <span class="r chip test">TEST</span></h2>
             <div class="body">
+                <div class="prog" id="prog" hidden></div>
                 <p class="note">Paste or upload one CAP 1.2 message. <b>Validate</b> checks it. <b>Load as test</b> also puts it in the preview as a TEST record, in this browser tab only. Test records <b>never air and are never published</b>.</p>
                 <label class="file-in">Upload a CAP XML file <input type="file" id="sbx-file" accept=".xml,.cap,text/xml,application/xml" onchange="loadFile(this)"></label>
                 <textarea class="xml" id="sbx-xml" spellcheck="false" placeholder="Paste OASIS CAP 1.2 XML"></textarea>
@@ -2022,6 +2030,8 @@ var QRCode;
         <div class="card"><h2>Not used yet</h2><div class="body" id="rv-unused"></div></div>
     </div>
     <div class="card"><h2>Comments from testers</h2><div class="body" id="rv-fb"></div></div>
+    <div class="card" id="rv-prog" hidden><h2>Test programme · test.cap24.org <span class="r"><a class="chip mut" id="rv-prog-csv" href="/test/api/programme.csv">Download CSV</a></span></h2>
+        <div class="body"><p class="note" id="rv-prog-note">—</p><div class="scrollx"><table class="xd" id="rv-prog-t"></table></div><div id="rv-prog-sent"></div></div></div>
     <div class="card" id="rv-admin" hidden><h2>Testers and seats · GMF only <span class="r chip mut" id="rv-seats">—</span></h2>
         <div class="body">
             <div class="scrollx"><table class="xd" id="rv-testers"></table></div>
@@ -3348,7 +3358,7 @@ function validateCap(xml) {
     });
     return { out, summary: { ...a, blocks } };
 }
-function runSandbox() {
+function runSandbox(kind) {
     const xml = $('sbx-xml').value.trim(), box = $('sbx-out');
     if (!xml) { box.replaceChildren(el('p', 'note', 'Nothing to validate.')); return; }
     const { out, summary } = validateCap(xml);
@@ -3371,6 +3381,7 @@ function runSandbox() {
     nodes.push(ul, el('p', 'note', 'Validator only. Not added to the record store. Not shown in the preview.'));
     box.replaceChildren(...nodes);
     log(`Sandbox validated: ${fails} errors, ${warns} warnings (not stored)`);
+    progResult(kind === 'load' ? 'load' : 'validate', fails, warns, summary);
 }
 function loadSample(kind) {
     const off = OFFSETS[currentCountry], now = replayMs[currentCountry];
@@ -3454,7 +3465,7 @@ function parseCapXml(xml) {
              profile: { ...TEST_PROFILE, source: (infos[0] && infos[0].senderName) || one(a, 'sender') || 'Test message' } };
 }
 function loadAsTest() {
-    runSandbox();
+    runSandbox('load');
     const xml = $('sbx-xml').value.trim();
     if (!xml) return;
     const rec = parseCapXml(xml);
@@ -3467,6 +3478,7 @@ function loadAsTest() {
     if (t != null) { replayMs[cc] = t + 5 * 60000; log('Replay clock moved to five minutes after the test message was sent.'); }
     log(`Loaded as TEST: ${rec.identifier} (${rec.status || 'no status'}). Stays in this tab; never airs.`);
     render();
+    progAskRating();
 }
 function clearTests() { const n = tests[currentCountry].length; tests[currentCountry] = []; log(`Test records cleared (${n}).`); render(); }
 function loadFile(input) {
@@ -3560,6 +3572,123 @@ function trkTick() {
     TRK.dwellPending.set(k, (TRK.dwellPending.get(k) || 0) + 5);
     TRK.dwellTotal.set(k, (TRK.dwellTotal.get(k) || 0) + 5);
 }
+// ── Test programme (open mode only) ─────────────────────────────────────
+// Nothing is sent until an organisation joins. Then, per test: passed or not, error and warning
+// counts, status and msgType (fixed values), a rating, and pictures or comments it chooses to send.
+// Never the alert text or XML. Built-in samples are not counted.
+const PROG = { id: null, org: null, country: null, consent: null, shot: null };
+function progLoad() { try { const v = JSON.parse(localStorage.getItem('cap24-programme') || 'null'); if (v && /^[a-f0-9]{32}$/.test(v.id)) Object.assign(PROG, v); } catch (e) {} }
+function progSave() { try { localStorage.setItem('cap24-programme', JSON.stringify({ id: PROG.id, org: PROG.org, country: PROG.country })); } catch (e) {} }
+async function progApi(path, bodyObj) {
+    const r = await fetch('/api' + path, bodyObj === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(bodyObj) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 403 && j.error === 'not-joined') { PROG.id = null; progSave(); renderProg(); }
+    return { ok: r.ok, status: r.status, j };
+}
+async function progBoot() {
+    progLoad();
+    $('prog').hidden = false; $('cap-btn').hidden = false;
+    renderProg();
+    progApi('/stats').then(({ ok, j }) => { if (ok) { PROG.stats = j; renderProg(); } }).catch(() => {});
+}
+function renderProg() {
+    const box = $('prog'); if (!box) return;
+    const st = PROG.stats ? el('span', 'stat', `So far: ${PROG.stats.tests} counted test${PROG.stats.tests === 1 ? '' : 's'} by ${PROG.stats.organisations} organisation${PROG.stats.organisations === 1 ? '' : 's'} in ${PROG.stats.countries} countr${PROG.stats.countries === 1 ? 'y' : 'ies'}.`) : '';
+    const how = el('a', null, 'How to take part'); how.href = '/take-part'; how.target = '_blank'; how.rel = 'noopener'; how.style.color = 'var(--accent)';
+    if (PROG.id) {
+        const leave = el('button', 'btn', 'Leave programme'); leave.type = 'button'; leave.onclick = leaveProgramme;
+        box.replaceChildren(el('b', null, 'Test programme:'), `your checks are counted for ${PROG.org} (${PROG.country}).`, st, how, leave);
+    } else {
+        const join = el('button', 'btn on', 'Join the test programme'); join.type = 'button'; join.onclick = openJoin;
+        box.replaceChildren(el('b', null, 'Test programme:'), 'nothing is counted unless your organisation joins.', join, st, how);
+    }
+}
+async function openJoin() {
+    $('j-status').textContent = ''; $('join').hidden = false; $('j-org').focus();
+    if (!PROG.consent) {
+        const { ok, j } = await progApi('/consent-text').catch(() => ({ ok: false }));
+        if (ok) { PROG.consent = j; $('j-consent-text').textContent = j.text; }
+        else $('j-consent-text').textContent = 'The consent text could not be loaded. Please try again later.';
+    }
+}
+async function joinProgramme(ev) {
+    ev.preventDefault();
+    if (!PROG.consent) { $('j-status').textContent = 'Consent text not loaded.'; return; }
+    $('j-status').textContent = 'Joining…';
+    const { ok, j } = await progApi('/join', { org: $('j-org').value, orgType: $('j-type').value, country: $('j-country').value,
+        name: $('j-name').value, email: $('j-email').value, consent: $('j-consent').checked, consentVersion: PROG.consent.version }).catch(() => ({ ok: false, j: {} }));
+    if (!ok) { $('j-status').textContent = j.error === 'too-many' ? 'Too many sign-ups from this network today.' : 'Not joined. Please check the fields.'; return; }
+    Object.assign(PROG, { id: j.id, org: j.org, country: j.country }); progSave();
+    $('join').hidden = true; renderProg(); log(`Joined the test programme as ${j.org}. Check results are now counted.`);
+}
+async function leaveProgramme() {
+    if (!confirmLeave()) return;
+    await progApi('/leave', { id: PROG.id }).catch(() => {});
+    PROG.id = null; progSave(); renderProg(); log('Left the test programme. Your organisation\u2019s records were deleted.');
+}
+function confirmLeave() {
+    const b = event && event.target; if (!b) return true;
+    if (b.dataset.sure) return true;
+    b.dataset.sure = '1'; b.textContent = 'Click again: delete our records and leave'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Leave programme'; } }, 5000);
+    return false;
+}
+function progResult(kind, fails, warns, summary) {
+    if (!OPEN || !PROG.id) return;
+    if (/sandbox@cap24\.test/.test($('sbx-xml').value)) return;   // built-in samples are not counted
+    progApi('/result', { id: PROG.id, kind, valid: !fails, errors: fails, warnings: warns, status: summary && summary.status, msgType: summary && summary.msgType })
+        .then(() => progApi('/stats')).then(({ ok, j }) => { if (ok) { PROG.stats = j; renderProg(); } }).catch(() => {});
+}
+function progAskRating() {
+    if (!OPEN || !PROG.id || /sandbox@cap24\.test/.test($('sbx-xml').value)) return;
+    const r = el('div', 'rate'); r.append(el('span', 'note', 'Did the preview look right for your alert?'));
+    [['yes', 'Yes'], ['partly', 'Partly'], ['no', 'No']].forEach(([v, t]) => {
+        const b = el('button', 'btn', t); b.type = 'button';
+        b.onclick = () => { progApi('/rating', { id: PROG.id, rating: v }).catch(() => {}); r.replaceChildren(el('span', 'note', v === 'yes' ? 'Thank you.' : 'Thank you. A screen capture with a comment helps us most: use Capture screen above the preview.')); };
+        r.append(b);
+    });
+    $('sbx-out').append(r);
+}
+// Screen capture: the browser asks which tab or screen to share; we take one frame of this tab,
+// cut it to the preview when we can, and show it. Saving stays on the computer; sending needs the programme.
+async function startCapture() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { log('Screen capture is not available in this browser. Use your system\u2019s screenshot key and email the picture to hello@greenmediafoundation.org.'); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' }); }
+    catch (e) { log('Screen capture cancelled.'); return; }
+    try {
+        const v = document.createElement('video'); v.muted = true; v.srcObject = stream; await v.play();
+        await new Promise(res => setTimeout(res, 350));
+        const W = v.videoWidth, H = v.videoHeight, c = document.createElement('canvas');
+        const sameTab = Math.abs(W / H - innerWidth / innerHeight) < 0.03;
+        const rect = $('preview').getBoundingClientRect(), k = W / innerWidth;
+        if (sameTab && rect.width > 50) {
+            c.width = Math.round(rect.width * k); c.height = Math.round(rect.height * k);
+            c.getContext('2d').drawImage(v, rect.left * k, rect.top * k, c.width, c.height, 0, 0, c.width, c.height);
+        } else { c.width = W; c.height = H; c.getContext('2d').drawImage(v, 0, 0); }
+        PROG.shot = await new Promise(res => c.toBlob(res, 'image/png'));
+        if (PROG.shot && PROG.shot.size > 2 * 1024 * 1024) PROG.shot = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+        $('cap-img').src = URL.createObjectURL(PROG.shot);
+    } finally { stream.getTracks().forEach(t => t.stop()); }
+    $('cap-status').textContent = ''; $('cap-text').value = '';
+    $('cap-send').hidden = !PROG.id; $('cap-join').hidden = !!PROG.id;
+    $('cap').hidden = false;
+}
+function saveCapture() {
+    if (!PROG.shot) return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(PROG.shot);
+    a.download = `cap24-preview-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${PROG.shot.type === 'image/png' ? 'png' : 'jpg'}`;
+    a.click();
+}
+async function sendCapture(ev) {
+    ev.preventDefault();
+    if (!PROG.id || !PROG.shot) return;
+    const fd = new FormData(); fd.set('id', PROG.id);
+    fd.set('kind', (document.querySelector('input[name=capk]:checked') || {}).value || 'problem');
+    fd.set('comment', $('cap-text').value); fd.set('image', PROG.shot, 'preview.' + (PROG.shot.type === 'image/png' ? 'png' : 'jpg'));
+    $('cap-status').textContent = 'Sending…';
+    const r = await fetch('/api/capture', { method: 'POST', body: fd }).catch(() => null);
+    $('cap-status').textContent = r && r.ok ? 'Sent. Thank you.' : 'Not sent. Please try again, or email the saved picture to hello@greenmediafoundation.org.';
+}
 // Open test mode: on test.cap24.org (or with ?open) there is no sign-in, no usage log and no comments.
 // Everything runs in this browser tab; nothing is stored or sent.
 const OPEN = location.hostname === 'test.cap24.org' || new URLSearchParams(location.search).has('open');
@@ -3567,9 +3696,10 @@ async function trkBoot() {
     if (OPEN) {
         TRK.preview = true; TRK.consented = false; $('tab-review').hidden = true; $('consent').hidden = true;
         document.title = 'CAP24 Media Dashboard · open test mode';
-        const c = $('trk-chip'); c.title = 'Your XML stays in this browser tab: nothing you load or click is stored or sent. The map tiles come from CARTO. Reviewers who want to comment sign in at cap24.org/test/dashboard/';
+        const c = $('trk-chip'); c.title = 'Your XML stays in this browser tab. Nothing is sent unless your organisation joins the test programme, and then only check results, ratings and what you choose to send. The map tiles come from CARTO. Reviewers who want to comment sign in at cap24.org/test/dashboard/';
         const a = el('a', null, 'Reviewers: sign in'); a.href = 'https://cap24.org/test/dashboard/'; a.style.color = 'inherit';
-        c.replaceChildren('Open test mode · nothing you load is stored or sent · ', a);
+        c.replaceChildren('Open test mode · your XML never leaves this tab · ', a);
+        progBoot();
         return;
     }
     try {
@@ -3641,7 +3771,40 @@ function localInsight() {
              use: [...use].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count),
              feedback: TRK.local.feedback, testers: TRK.local.testers, seats: { used: 1 + TRK.local.testers.filter(t => !t.ended_at).length, limit: 50 } };
 }
+async function renderProgrammeReport() {
+    if (TRK.preview || OPEN) return;
+    let d;
+    try { const r = await fetch(API + '/programme', { credentials: 'same-origin' }); if (!r.ok) return; d = await r.json(); } catch (e) { return; }
+    $('rv-prog').hidden = false;
+    const full = d.scope === 'full', P = d.participants || [];
+    const tests = P.reduce((a, p) => a + p.tests, 0), passed = P.reduce((a, p) => a + p.passed, 0);
+    $('rv-prog-note').textContent = `${P.length} organisation${P.length === 1 ? '' : 's'} joined, ${tests} counted test${tests === 1 ? '' : 's'}, ${tests ? Math.round(100 * passed / tests) : 0}% passed the CAP 1.2 checks. Organisations are self-declared until verified. ` +
+        (full ? 'You see contact details; WMO and ITU see organisations only (consent ' + d.consentVersion + ').' : 'Shown by organisation, as the participants agreed.');
+    const cols = [['org', 'Organisation'], ['org_type', 'Type'], ['country', 'Country'], ['verified', 'Verified'], ...(full ? [['email', 'Contact']] : []),
+        ['tests', 'Tests'], ['passed', 'Passed'], ['errors', 'Errors'], ['warnings', 'Warnings'], ['looked_right', 'Looked right'], ['partly', 'Partly'], ['looked_wrong', 'Looked wrong'], ['sent', 'Sent to us'], ['last_test', 'Last test']];
+    const t = $('rv-prog-t'), hr = el('tr'); cols.forEach(([, h]) => hr.append(el('th', null, h))); if (full) hr.append(el('th', null, ''));
+    t.replaceChildren(hr, ...P.map(p => {
+        const tr = el('tr');
+        cols.forEach(([k]) => tr.append(el('td', null, k === 'verified' ? (p[k] ? 'yes' : 'no') : k === 'last_test' ? (p[k] || '—').slice(0, 10) : String(p[k] ?? '—'))));
+        if (full) {
+            const td = el('td'), v = el('button', 'btn', p.verified ? 'Unverify' : 'Verify'), del = el('button', 'btn', 'Remove');
+            v.onclick = async () => { await fetch(API + '/programme/verify', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: p.id, verified: !p.verified }) }); renderProgrammeReport(); };
+            del.onclick = async () => { if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = 'Click again to delete all their records'; return; }
+                await fetch(API + '/programme/participant?id=' + encodeURIComponent(p.id), { method: 'DELETE', credentials: 'same-origin' }); renderProgrammeReport(); };
+            td.append(v, del); tr.append(td);
+        }
+        return tr;
+    }));
+    const sent = d.sent || [];
+    $('rv-prog-sent').replaceChildren(el('h3', 'note', `Pictures and comments sent (${sent.length})`), ...sent.map(c => {
+        const row = el('div', 'kv');
+        row.append(el('span', 'k', `${c.ts.slice(0, 16).replace('T', ' ')} · ${c.org} (${c.country}) · ${c.kind}`), el('span', 'v', c.comment || '—'));
+        if (c.has_image) { const a = el('a', null, 'Open picture'); a.href = API + '/programme/capture/' + c.id; a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'var(--accent)'; row.append(a); }
+        return row;
+    }));
+}
 async function renderReview() {
+    renderProgrammeReport();
     let d;
     if (TRK.preview) d = localInsight();
     else {
@@ -3785,6 +3948,49 @@ render();
     <label class="note" for="fb-text">Your comment (please do not paste alert text)</label>
     <textarea class="xml" id="fb-text" required maxlength="2000" style="min-height:110px;font-family:var(--ff-body);font-size:13px"></textarea>
     <div class="row"><button class="btn on" type="submit">Send comment</button><button class="btn" type="button" onclick="closeFb()">Cancel</button><span class="caption" id="fb-status"></span></div>
+  </form>
+</div>
+<div class="ov" id="join" hidden role="dialog" aria-modal="true" aria-labelledby="join-h">
+  <form class="ov-box" onsubmit="joinProgramme(event)">
+    <h2 id="join-h">Join the CAP24 test programme</h2>
+    <p>For alerting authorities, IPTV and OTT operators, broadcasters, media and Deaf associations. Joining lets us count your tests for our reports and lets you send us pictures and comments. It is free. <a href="/take-part" target="_blank" rel="noopener" style="color:var(--accent)">How it works</a></p>
+    <label class="note">Organisation <input class="in" id="j-org" required maxlength="120"></label>
+    <label class="note">Type of organisation
+      <select class="in" id="j-type" required>
+        <option value="">Choose…</option>
+        <option value="met">Meteorological or hydrological service</option>
+        <option value="civil">Civil protection or emergency agency</option>
+        <option value="other-authority">Other alerting authority</option>
+        <option value="iptv">IPTV or OTT operator</option>
+        <option value="broadcaster">TV or radio broadcaster</option>
+        <option value="media">Other media</option>
+        <option value="deaf">Deaf association</option>
+        <option value="other">Other</option>
+      </select></label>
+    <label class="note">Country <input class="in" id="j-country" required maxlength="60"></label>
+    <label class="note">Your name (optional) <input class="in" id="j-name" maxlength="120"></label>
+    <label class="note">Work email (for us to reply; never shared) <input class="in" id="j-email" type="email" required maxlength="160"></label>
+    <label class="note consent"><input type="checkbox" id="j-consent" required> <span id="j-consent-text">Loading the consent text…</span></label>
+    <div class="row"><button class="btn on" type="submit">Join</button><button class="btn" type="button" onclick="$('join').hidden=true">Cancel</button><span class="caption" id="j-status"></span></div>
+  </form>
+</div>
+<div class="ov" id="cap" hidden role="dialog" aria-modal="true" aria-labelledby="cap-h">
+  <form class="ov-box" onsubmit="sendCapture(event)">
+    <h2 id="cap-h">Screen capture</h2>
+    <img id="cap-img" alt="Picture of the preview" style="width:100%;border:1px solid var(--line);border-radius:4px">
+    <div class="row"><button class="btn" type="button" onclick="saveCapture()">Save picture</button><span class="caption">Saved to your computer only.</span></div>
+    <div id="cap-send">
+      <div class="row" role="radiogroup" aria-label="Kind of comment">
+        <label class="note"><input type="radio" name="capk" value="works"> Works for us</label>
+        <label class="note"><input type="radio" name="capk" value="problem" checked> Problem</label>
+        <label class="note"><input type="radio" name="capk" value="idea"> Idea or change we would like</label>
+      </div>
+      <label class="note" for="cap-text">What should we look at? (optional)</label>
+      <textarea class="xml" id="cap-text" maxlength="2000" style="min-height:90px;font-family:var(--ff-body);font-size:13px"></textarea>
+      <div class="row"><button class="btn on" type="submit">Send to Green Media Foundation</button><span class="caption" id="cap-status"></span></div>
+    </div>
+    <p class="note" id="cap-join" hidden>To send pictures to us, <a href="#" onclick="$('cap').hidden=true;openJoin();return false" style="color:var(--accent)">join the test programme</a>.</p>
+    <div class="row"><button class="btn" type="button" onclick="$('cap').hidden=true">Close</button></div>
   </form>
 </div>
 </body>
