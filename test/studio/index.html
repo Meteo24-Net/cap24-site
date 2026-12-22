@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAP24 Test studio · see your CAP alert on screen</title>
+<meta name="description" content="Paste a CAP 1.2 alert and see it on a TV screen, a phone and a social post. Switch the QR code and sign-language panel, try level colours. Free; your alert stays in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;900&family=Noto+Sans:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #070a10; --bg-panel: #101624; --bg-panel2: #0b111c; --border: rgba(255,255,255,0.09); --border-hi: rgba(255,255,255,0.2);
+    --text: #e8edf8; --text-dim: #9aa6bd; --neon: #00e5ff; --ok: #4caf50; --warn: #ffc400; --bad: #ff5252; --proposed: #b388ff;
+    --ff-body: 'Barlow', 'Noto Sans', system-ui, sans-serif; --ff-head: 'Barlow Condensed', 'Noto Sans', system-ui, sans-serif; --ff-mono: 'Share Tech Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg-base); color: var(--text); font-family: var(--ff-body); font-size: 15px; line-height: 1.45; }
+  a { color: var(--neon); }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+
+  .banner { background: #1a1205; border-bottom: 1px solid #5a4410; color: #ffe3a1; font-size: 13px; padding: 6px 16px; text-align: center; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 12px 22px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; color: var(--text); }
+  .brand .word { font-family: var(--ff-head); font-weight: 700; font-size: 28px; letter-spacing: 0.04em; }
+  .brand .word span { color: var(--neon); }
+  .brand .tag { font-family: var(--ff-mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-hi); color: var(--text); background: none; cursor: pointer; }
+  .pill:hover { background: rgba(255,255,255,0.06); }
+
+  .studio { display: grid; grid-template-columns: 340px minmax(0, 1fr) 300px; gap: 16px; padding: 16px 22px 28px; align-items: start; }
+  @media (max-width: 1280px) { .studio { grid-template-columns: 320px minmax(0, 1fr); } .side-r { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; } }
+  @media (max-width: 900px) { .studio { grid-template-columns: 1fr; padding: 12px; } }
+  .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .side-r { display: flex; flex-direction: column; gap: 16px; }
+  .step { display: flex; align-items: center; gap: 10px; font-family: var(--ff-head); font-size: 21px; font-weight: 600; margin: 0; }
+  .step .n { width: 28px; height: 28px; border-radius: 50%; background: var(--neon); color: #04121a; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex: none; }
+  .hint { color: var(--text-dim); font-size: 13.5px; margin: 0; }
+  textarea.xml { width: 100%; min-height: 230px; resize: vertical; background: #05080e; color: #cfe3ff; border: 1px solid var(--border-hi); border-radius: 8px; padding: 10px; font-family: var(--ff-mono); font-size: 12.5px; line-height: 1.45; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn { border: 1px solid var(--border-hi); background: rgba(255,255,255,0.03); color: var(--text); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+  .btn:hover { background: rgba(255,255,255,0.08); }
+  .btn.go { background: var(--neon); color: #04121a; border-color: var(--neon); font-weight: 700; font-size: 16px; padding: 10px 18px; }
+  .btn.small { padding: 5px 10px; font-size: 13px; }
+  .file { position: relative; overflow: hidden; }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .verdict { border-radius: 8px; padding: 10px 12px; font-size: 14px; border: 1px solid var(--border); background: var(--bg-panel2); }
+  .verdict b { font-size: 16px; }
+  .verdict.ok { border-color: #2c6b48; } .verdict.ok b { color: #7ee2a8; }
+  .verdict.warn { border-color: #6b5a1c; } .verdict.warn b { color: var(--warn); }
+  .verdict.bad { border-color: #7a2c2c; } .verdict.bad b { color: var(--bad); }
+  .verdict details { margin-top: 6px; } .verdict summary { cursor: pointer; color: var(--text-dim); font-size: 13px; }
+  .checks { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 3px; max-height: 260px; overflow: auto; }
+  .checks li { display: grid; grid-template-columns: 44px 1fr; gap: 6px; font-size: 12.5px; }
+  .checks .st { font-family: var(--ff-mono); font-size: 11px; text-align: center; border-radius: 3px; padding: 1px 0; height: fit-content; }
+  .st.pass { color: #7ee2a8; border: 1px solid #2c6b48; } .st.warn { color: var(--warn); border: 1px solid #6b5a1c; } .st.fail { color: var(--bad); border: 1px solid #7a2c2c; } .st.info { color: var(--text-dim); border: 1px solid var(--border); }
+
+  /* ── Centre: the screens ── */
+  .views { display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 999px; padding: 4px; width: fit-content; }
+  .views button { border: 0; background: none; color: var(--text); padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 14.5px; }
+  .views button[aria-selected="true"] { background: var(--neon); color: #04121a; font-weight: 700; }
+  .centre { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .centre-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .screen-note { color: var(--text-dim); font-size: 13.5px; margin: 0; }
+  .room { position: relative; border-radius: 14px; padding: 26px 26px 18px; background: radial-gradient(ellipse at 50% 0%, #1a2336 0%, #0a0f18 60%, #06090f 100%); border: 1px solid var(--border); min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .shot { position: relative; }  /* what Capture screen keeps */
+  .view { display: none; } .view.on { display: block; }
+
+  /* TV set */
+  .tvset { width: min(100%, 1100px); margin: 0 auto; }
+  .tvset .bezel { background: linear-gradient(#1b1d22, #0d0e11); border-radius: 14px; padding: 14px 14px 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08); position: relative; }
+  .tvset .bezel::after { content: ''; position: absolute; bottom: 8px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #3a7bd5; box-shadow: 0 0 6px #3a7bd5; }
+  .tvset .glass { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 3px; }
+  .tvset .stand { width: 22%; height: 26px; margin: 0 auto; background: linear-gradient(#202329, #0c0d10); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+  .tvset .foot { width: 34%; height: 8px; margin: 0 auto; background: #15171b; border-radius: 4px; }
+  .programme { position: absolute; inset: 0; background: linear-gradient(135deg, #22466e, #3b6f5a 45%, #8a6a3c); }
+  .programme .logo { position: absolute; top: 4%; right: 4%; font-family: var(--ff-head); font-weight: 700; color: rgba(255,255,255,0.85); font-size: clamp(10px, 1.6vw, 20px); letter-spacing: 1px; }
+  .programme .live { position: absolute; left: 4%; bottom: 7%; font-family: var(--ff-head); color: #fff; font-size: clamp(12px, 2.2vw, 30px); text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+  .tvfit { position: absolute; inset: 0; }
+  .tvfit .tv-stage { opacity: 0; transition: opacity .25s; }
+  .tvfit.alert .tv-stage { opacity: 1; }
+  .idle { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: rgba(255,255,255,0.9); font-family: var(--ff-head); font-size: clamp(14px, 2vw, 26px); padding: 20px; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+  .tvfit.alert ~ .idle { display: none; }
+  .tv-stage { --sev-color: #607080; --sev-ink: #fff; position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: rgba(8,12,20,0.97); color: #e8edf8; font-family: var(--ff-body); display: flex; flex-direction: column; overflow: hidden; }
+  .tv-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 32px; height: 104px; flex: none; background: var(--sev-color); color: var(--sev-ink); }
+  .tv-head .l { display: flex; align-items: center; gap: 20px; min-width: 0; }
+  .tv-glyph { width: 64px; height: 64px; flex: none; }
+  .tv-event { font-family: var(--ff-head); font-weight: 700; font-size: 58px; line-height: 1; letter-spacing: 0.5px; }
+  .tv-badge { font-family: var(--ff-mono); font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 12px; border: 3px solid currentColor; border-radius: 6px; white-space: nowrap; }
+  .tv-lang { font-family: var(--ff-mono); font-size: 18px; padding: 3px 10px; border: 1px solid currentColor; border-radius: 4px; opacity: 0.85; white-space: nowrap; }
+  .tv-clock { font-family: var(--ff-mono); font-size: 38px; text-align: right; line-height: 1.1; white-space: nowrap; }
+  .tv-clock small { display: block; font-size: 18px; opacity: 0.8; }
+  .tv-honesty { display: flex; gap: 24px; align-items: center; padding: 6px 32px; background: #05070c; border-bottom: 1px solid rgba(255,255,255,0.08); font-family: var(--ff-mono); font-size: 15px; letter-spacing: 1px; flex: none; }
+  .tv-honesty .wm { color: #ffc400; white-space: nowrap; }
+  .tv-honesty .prov { color: rgba(255,255,255,0.6); min-width: 0; overflow-wrap: anywhere; }
+  .tv-body { flex: 1; min-height: 0; display: flex; }
+  .tv-main { flex: 1; min-width: 0; padding: 22px 30px 18px; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+  .tv-source { font-family: var(--ff-mono); font-size: 18px; letter-spacing: 1px; color: #8fa0bd; }
+  .tv-source b { color: #e8edf8; font-family: var(--ff-body); font-size: 22px; letter-spacing: 0; font-weight: 600; }
+  .tv-headline { font-family: var(--ff-head); font-weight: 600; font-size: 40px; line-height: 1.1; margin: 0; overflow-wrap: anywhere; flex: none; }
+  .tv-qrrow { display: flex; gap: 22px; align-items: flex-start; min-height: 0; flex: 1; }
+  .tv-qrleft { width: 210px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .tv-qrleft .code { background: #fff; padding: 10px; border-radius: 6px; width: 210px; height: 210px; }
+  .tv-qrleft .code svg { display: block; width: 100%; height: 100%; }
+  .tv-qrleft .cap { font-family: var(--ff-mono); font-size: 13px; color: #b9c4d8; line-height: 1.35; }
+  .tv-qrleft .cap b { display: block; color: #ffc400; font-size: 15px; letter-spacing: 1px; margin-bottom: 2px; }
+  .tv-qrright { flex: 1; min-width: 0; min-height: 0; height: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .tv-level { border: 2px solid var(--sev-color); border-radius: 8px; padding: 14px 18px; background: color-mix(in srgb, var(--sev-color) 12%, transparent); flex: none; }
+  .tv-level .lbl { font-family: var(--ff-mono); font-size: 15px; letter-spacing: 2px; color: #8fa0bd; }
+  .tv-level .lv { font-family: var(--ff-head); font-weight: 700; font-size: 38px; color: var(--sev-color); line-height: 1.05; }
+  .tv-scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+  .tv-scale div { height: 12px; border-radius: 3px; opacity: 0.22; }
+  .tv-scale div.on { opacity: 1; outline: 2px solid #fff; }
+  .tv-trip { display: flex; gap: 32px; font-size: 21px; }
+  .tv-trip em { font-style: normal; color: #8fa0bd; display: block; font-size: 13px; font-family: var(--ff-mono); letter-spacing: 1px; text-transform: uppercase; }
+  .tv-levsrc { margin-top: 8px; font-family: var(--ff-mono); font-size: 13px; color: #8fa0bd; }
+  .tv-desc { flex: 1; min-height: 0; overflow: hidden; }
+  .tv-desc p { margin: 0; font-size: 24px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tv-resp { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: none; }
+  .tv-resp .chip { font-size: 20px; font-weight: 600; padding: 5px 14px; border: 2px solid #e8edf8; border-radius: 999px; }
+  .tv-resp .lbl { font-family: var(--ff-mono); font-size: 14px; letter-spacing: 1px; color: #8fa0bd; }
+  .tv-meta { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 28px; justify-content: start; font-size: 16px; color: #b9c4d8; flex: none; }
+  .tv-meta span em { display: block; font-style: normal; font-family: var(--ff-mono); font-size: 12px; letter-spacing: 1px; color: #8fa0bd; text-transform: uppercase; }
+  .tv-ident { font-family: var(--ff-mono); font-size: 12px; color: rgba(255,255,255,0.35); overflow-wrap: anywhere; flex: none; }
+  .tv-loc { width: 520px; flex: none; border-left: 1px solid rgba(255,255,255,0.07); padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .tv-loc .hd { font-family: var(--ff-mono); font-size: 16px; letter-spacing: 2px; color: #8fa0bd; }
+  .tv-map { flex: none; height: 330px; border: 1px solid #22304a; border-radius: 6px; background: #0a1220; overflow: hidden; }
+  .tv-map svg { width: 100%; height: 100%; display: block; }
+  .tv-small { font-family: var(--ff-mono); font-size: 12px; color: #8fa0bd; }
+  .tv-areas { flex: 1; min-height: 0; overflow: hidden; font-size: 21px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tv-sign { width: 360px; flex: none; background: rgba(16,22,36,0.98); border-left: 1px solid rgba(255,255,255,0.07); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .sign-panel { background: #0b111c; border: 2px solid var(--sev-color); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .sp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--ff-head); font-weight: 700; font-size: 20px; letter-spacing: 1.5px; color: #fff; }
+  .ptag { font-style: normal; font-family: var(--ff-mono); font-size: 12px; letter-spacing: 1px; font-weight: 400; color: #0b1016; background: #b388ff; padding: 2px 7px; border-radius: 2px; }
+  .sp-lang { font-family: var(--ff-mono); font-size: 13px; color: #81d4fa; letter-spacing: 0.5px; }
+  .sp-stage { position: relative; aspect-ratio: 4 / 5; width: 100%; background: #05080e; border: 1px dashed #3a4c5e; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 16px; }
+  .sp-stage .figure { width: 72px; height: 72px; fill: none; stroke: #4a5e72; stroke-width: 1.5; }
+  .sp-stage .code { font-family: var(--ff-head); font-weight: 700; font-size: 36px; line-height: 1.05; color: var(--sev-color); letter-spacing: 1px; }
+  .sp-stage .what { font-family: var(--ff-mono); font-size: 14px; color: #fff; }
+  .sp-stage .todo { font-family: var(--ff-mono); font-size: 12px; color: rgba(255,255,255,0.5); max-width: 26ch; }
+  .sp-prog { height: 4px; background: rgba(255,255,255,0.08); }
+  .sp-prog i { display: block; height: 100%; width: 0; background: var(--sev-color); }
+  .sp-seq { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sp-seq span { font-family: var(--ff-mono); font-size: 12px; padding: 3px 7px; border: 1px solid rgba(255,255,255,0.15); border-radius: 3px; color: rgba(255,255,255,0.6); }
+  .sp-seq span.on { background: var(--sev-color); color: var(--sev-ink); border-color: var(--sev-color); }
+  .sp-seq span.miss { border-style: dashed; }
+  .sp-note { font-family: var(--ff-mono); font-size: 11px; line-height: 1.5; color: rgba(255,255,255,0.45); }
+  .tv-ticker { display: grid; grid-template-columns: 230px 1fr; align-items: center; height: 92px; flex: none; background: #0f1626; border-top: 3px solid var(--sev-color); min-width: 0; }
+  .tv-ticker .tl { font-family: var(--ff-mono); font-size: 20px; letter-spacing: 2px; color: var(--sev-color); padding-left: 32px; line-height: 1.2; }
+  .tv-ticker .tl small { display: block; font-size: 13px; color: #8fa0bd; letter-spacing: 1px; }
+  .tv-ticker .tw { overflow: hidden; white-space: nowrap; min-width: 0; }
+  .tv-ticker .tt { display: inline-block; font-size: 36px; font-weight: 600; padding-left: 100%; animation: tvTick linear infinite; }
+  @keyframes tvTick { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+  .tv-stage.no-sign .tv-sign { display: none; }
+  .tv-stage.no-qr .tv-qrleft { display: none; }
+
+  /* Phone */
+  .phone { width: 360px; max-width: 100%; margin: 0 auto; background: #0d0f13; border-radius: 42px; padding: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 0 2px #2a2d33; }
+  .phone .scr { position: relative; border-radius: 30px; overflow: hidden; background: #070a10; height: 700px; display: flex; flex-direction: column; }
+  .phone .notch { position: absolute; top: 8px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: #0d0f13; border-radius: 12px; z-index: 2; }
+  .ph-head { --c: #607080; --ink: #fff; background: var(--c); color: var(--ink); padding: 40px 18px 14px; }
+  .ph-head .ev { font-family: var(--ff-head); font-weight: 700; font-size: 30px; line-height: 1.05; }
+  .ph-head .sub { font-family: var(--ff-mono); font-size: 12px; letter-spacing: 1px; margin-top: 4px; opacity: 0.9; }
+  .ph-body { padding: 14px 18px 20px; overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  .ph-body h3 { font-family: var(--ff-head); font-size: 22px; line-height: 1.15; margin: 0; }
+  .ph-k { font-family: var(--ff-mono); font-size: 11px; letter-spacing: 1.5px; color: #81d4fa; text-transform: uppercase; }
+  .ph-box { background: #101624; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; white-space: pre-line; overflow-wrap: anywhere; }
+  .ph-box.instr { border-color: var(--c, #607080); }
+  .ph-foot { font-family: var(--ff-mono); font-size: 10.5px; color: rgba(255,255,255,0.5); }
+
+  /* Social post */
+  .postwrap { width: min(100%, 560px); margin: 0 auto; }
+  .post { --c: #607080; --ink: #fff; aspect-ratio: 1 / 1; background: #070a10; color: #e8edf8; border: 7px solid var(--c); display: flex; flex-direction: column; overflow: hidden; border-radius: 4px; }
+  .post .strip { display: flex; justify-content: space-between; gap: 10px; padding: 5px 14px; background: #000; font-family: var(--ff-mono); font-size: 12px; letter-spacing: 1px; color: #ffc400; }
+  .post .head { background: var(--c); color: var(--ink); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .post .head b { font-family: var(--ff-head); font-weight: 900; font-size: 32px; line-height: 1; overflow-wrap: anywhere; }
+  .post .badge { font-family: var(--ff-mono); font-size: 13px; letter-spacing: 1px; background: var(--ink); color: var(--c); padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
+  .post .body { flex: 1; min-height: 0; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .post .k { font-family: var(--ff-mono); font-size: 12px; letter-spacing: 1.5px; color: #81d4fa; }
+  .post .area { font-family: var(--ff-head); font-weight: 900; font-size: 30px; line-height: 1; color: var(--c); overflow-wrap: anywhere; }
+  .post .txt { background: #101624; border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 10px 12px; font-size: 16px; line-height: 1.3; overflow: hidden; flex: 1; min-height: 0; }
+  .post .txt p { margin: 0 0 6px; } .post .txt .p1 { font-weight: 600; color: #fff; }
+  .post .foot { display: flex; justify-content: space-between; gap: 10px; font-family: var(--ff-mono); font-size: 11px; color: rgba(255,255,255,0.6); padding: 6px 14px 10px; }
+  .post-meta { width: min(100%, 560px); margin: 10px auto 0; display: flex; gap: 10px; align-items: center; color: var(--text-dim); font-size: 13px; }
+  .post-meta .av { width: 34px; height: 34px; border-radius: 50%; background: var(--c, #607080); flex: none; }
+
+  /* Text only */
+  .crawlbox { width: min(100%, 1100px); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .crawl { background: #000; border-top: 4px solid var(--c, #607080); color: #fff; overflow: hidden; white-space: nowrap; font-size: 26px; font-weight: 600; padding: 12px 0; }
+  .crawl span { display: inline-block; padding-left: 100%; animation: crawl linear infinite; }
+  @keyframes crawl { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) { .crawl span { animation: none; padding-left: 12px; white-space: normal; } }
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .pages pre { margin: 0; background: #05080e; border: 1px solid var(--border-hi); border-radius: 6px; padding: 10px; font-family: var(--ff-mono); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; color: #cfe3ff; }
+  .pages pre b { display: block; color: var(--text-dim); font-weight: 400; margin-bottom: 4px; }
+
+  /* Right: controls */
+  .sw { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-size: 14.5px; }
+  .toggle { position: relative; width: 46px; height: 26px; flex: none; }
+  .toggle input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .toggle i { position: absolute; inset: 0; background: #2a3446; border-radius: 999px; transition: background .15s; pointer-events: none; }
+  .toggle i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .toggle input:checked + i { background: var(--neon); } .toggle input:checked + i::after { transform: translateX(20px); }
+  .toggle input:focus-visible + i { outline: 2px solid var(--neon); outline-offset: 2px; }
+  .colours { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .colours label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--ff-mono); font-size: 11px; letter-spacing: 1px; color: var(--text-dim); text-transform: uppercase; }
+  .colours input[type=color] { width: 100%; height: 38px; border: 1px solid var(--border-hi); border-radius: 6px; background: none; cursor: pointer; padding: 2px; }
+  select.in, input.in { width: 100%; background: #05080e; color: var(--text); border: 1px solid var(--border-hi); border-radius: 6px; padding: 7px 8px; font: inherit; }
+  .prog { font-size: 13.5px; display: flex; flex-direction: column; gap: 8px; }
+  .prog .stat { color: var(--text-dim); }
+  .rate { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13.5px; }
+  .more { font-size: 13.5px; color: var(--text-dim); }
+
+  /* Pop-ups */
+  .ov { position: fixed; inset: 0; background: rgba(4,6,10,0.82); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .ov[hidden] { display: none; }
+  .ov-box { background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 12px; max-width: 640px; width: 100%; padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: 92vh; overflow: auto; }
+  .ov-box h2 { font-family: var(--ff-head); font-size: 26px; margin: 0; }
+  .ov-box label { font-size: 13.5px; color: var(--text-dim); display: flex; flex-direction: column; gap: 4px; }
+  .ov-box label.consent { flex-direction: row; align-items: flex-start; gap: 8px; color: var(--text); line-height: 1.5; }
+  .ov-box label.consent input { margin-top: 4px; }
+  .status { font-size: 13px; color: var(--text-dim); }
+  footer { color: var(--text-dim); font-size: 13px; padding: 4px 22px 28px; max-width: 1100px; }
+</style>
+</head>
+<body>
+<div class="banner" role="note"><b>Test studio.</b> Nothing here airs or is published, and it is not a warning service. Your alert stays in this browser.</div>
+<header class="top">
+  <a class="brand" href="https://cap24.org/"><span class="word">CAP<span>24</span></span><span class="tag">Test studio</span></a>
+  <nav class="links" aria-label="Links">
+    <a class="pill" href="/take-part">How to take part</a>
+    <a class="pill" href="/dashboard" title="Every check, the record store, air rules, extra data and the 5G text pages">Specialist dashboard</a>
+    <a class="pill" href="https://cap24.org/">cap24.org</a>
+  </nav>
+</header>
+
+<div class="studio">
+  <!-- 1 · Your alert -->
+  <section class="panel" aria-labelledby="h1">
+    <h2 class="step" id="h1"><span class="n">1</span>Your alert</h2>
+    <p class="hint">Paste one CAP 1.2 message, or upload the file. No alert at hand? Try a sample.</p>
+    <textarea class="xml" id="xml" spellcheck="false" placeholder="Paste your CAP 1.2 XML here" aria-label="CAP 1.2 XML"></textarea>
+    <div class="row">
+      <button class="btn go" type="button" id="show">Show on screen</button>
+      <span class="btn file">Upload file<input type="file" id="file" accept=".xml,.cap,text/xml,application/xml" aria-label="Upload a CAP XML file"></span>
+    </div>
+    <div class="row">
+      <button class="btn small" type="button" data-sample="wind">Sample: wind warning</button>
+      <button class="btn small" type="button" data-sample="broken">Sample: broken alert</button>
+      <button class="btn small" type="button" id="clear">Clear</button>
+    </div>
+    <div id="verdict"></div>
+  </section>
+
+  <!-- 2 · See it -->
+  <section class="centre" aria-labelledby="h2">
+    <div class="centre-head">
+      <h2 class="step" id="h2"><span class="n">2</span>See it on screen</h2>
+      <div class="views" role="tablist" aria-label="Screens">
+        <button role="tab" aria-selected="true" data-view="tv">TV</button>
+        <button role="tab" aria-selected="false" data-view="phone">Phone</button>
+        <button role="tab" aria-selected="false" data-view="social">Social post</button>
+        <button role="tab" aria-selected="false" data-view="text">Text only</button>
+      </div>
+    </div>
+    <p class="screen-note" id="screenNote">On TV the alert covers the whole picture. Press “Show on screen” to interrupt the programme.</p>
+    <div class="room">
+      <div class="shot" id="shot" style="width:100%">
+        <!-- TV -->
+        <div class="view on" id="v-tv">
+          <div class="tvset">
+            <div class="bezel"><div class="glass" id="glass">
+              <div class="programme"><div class="logo">YOUR CHANNEL</div><div class="live">Evening programme</div></div>
+              <div class="tvfit" id="tvfit">
+                <div class="tv-stage" id="tvStage">
+                  <div class="tv-head">
+                    <div class="l">
+                      <svg class="tv-glyph" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 1 21h22L12 2zm0 4.3L19.5 19h-15L12 6.3zM11 10v5h2v-5h-2zm0 6v2h2v-2h-2z"/></svg>
+                      <div class="tv-event" id="tvEvent" dir="auto"></div>
+                      <span class="tv-badge" id="tvSev"></span>
+                      <span class="tv-lang" id="tvLang"></span>
+                    </div>
+                    <div class="tv-clock" id="tvClock"></div>
+                  </div>
+                  <div class="tv-honesty"><span class="wm">CAP24 TEST STUDIO · NOT FOR BROADCAST</span><span class="prov">YOUR XML · text as written, not translated</span></div>
+                  <div class="tv-body">
+                    <div class="tv-main">
+                      <div class="tv-source">SOURCE: <b id="tvSender"></b></div>
+                      <h2 class="tv-headline" id="tvHeadline" dir="auto"></h2>
+                      <div class="tv-qrrow">
+                        <div class="tv-qrleft" id="tvQr"></div>
+                        <div class="tv-qrright">
+                          <div class="tv-level">
+                            <div class="lbl" id="tvLevelLbl">WARNING LEVEL</div>
+                            <div class="lv" id="tvLevel"></div>
+                            <div class="tv-scale" id="tvScale"></div>
+                            <div class="tv-trip" id="tvTrip"></div>
+                          </div>
+                          <div class="tv-desc"><p id="tvDesc" dir="auto"></p></div>
+                        </div>
+                      </div>
+                      <div class="tv-resp" id="tvResp"></div>
+                      <div class="tv-meta" id="tvMeta"></div>
+                    </div>
+                    <div class="tv-loc">
+                      <div class="hd">AFFECTED ZONES</div>
+                      <div class="tv-map" id="tvMap"></div>
+                      <div class="tv-areas" id="tvAreas" dir="auto"></div>
+                    </div>
+                    <div class="tv-sign">
+                      <div class="sign-panel">
+                        <div class="sp-head"><span>SIGNED SUMMARY</span><em class="ptag">PROPOSED</em></div>
+                        <div class="sp-stage" id="spStage"></div>
+                        <div class="sp-note">A Deaf signer’s pre-recorded clip goes here. Placeholder until clips are recorded and approved.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tv-ticker" id="tvTicker">
+                    <div class="tl">INSTRUCTION</div>
+                    <div class="tw"><span class="tt" id="tvInstr" dir="auto"></span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="idle" id="idle">Programme on air. Load an alert and press “Show on screen”.</div>
+            </div></div>
+            <div class="stand"></div><div class="foot"></div>
+          </div>
+        </div>
+        <!-- Phone -->
+        <div class="view" id="v-phone">
+          <div class="phone"><div class="scr">
+            <div class="notch"></div>
+            <div class="ph-head" id="phHead"><div class="ev" id="phEv">No alert loaded</div><div class="sub" id="phSub">TEST · CAP24 STUDIO</div></div>
+            <div class="ph-body" id="phBody"><p class="hint">Load an alert to see the page a viewer opens from the QR code.</p></div>
+          </div></div>
+        </div>
+        <!-- Social -->
+        <div class="view" id="v-social">
+          <div class="postwrap"><div class="post" id="post">
+            <div class="strip"><span>TEST · NOT AN OFFICIAL POST</span><span id="poLang"></span></div>
+            <div class="head"><b id="poEv">No alert loaded</b><span class="badge" id="poBadge">—</span></div>
+            <div class="body">
+              <div class="k">AREA</div><div class="area" id="poArea">—</div>
+              <div class="txt" id="poTxt"></div>
+            </div>
+            <div class="foot"><span id="poSender">—</span><span id="poTime"></span></div>
+          </div></div>
+          <div class="post-meta"><span class="av"></span><span>How a square post could look on any platform. The full instruction text goes in the caption.</span></div>
+        </div>
+        <!-- Text only -->
+        <div class="view" id="v-text">
+          <div class="crawlbox">
+            <div class="ph-k">Crawl line, as on channels that can only show text</div>
+            <div class="crawl" id="crawl"><span id="crawlText">No alert loaded.</span></div>
+            <div class="ph-k">The same alert as 5G Broadcast text pages (93 characters each, at most 15)</div>
+            <div class="pages" id="pages"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Try the look -->
+  <aside class="side-r">
+    <section class="panel" aria-labelledby="h3">
+      <h2 class="step" id="h3"><span class="n">3</span>Try the look</h2>
+      <div class="sw"><span>QR code to the phone page</span><label class="toggle"><input type="checkbox" id="swQr" checked aria-label="QR code"><i></i></label></div>
+      <div class="sw"><span>Sign-language panel</span><label class="toggle"><input type="checkbox" id="swSign" checked aria-label="Sign-language panel"><i></i></label></div>
+      <div class="sw"><span>Moving instruction line</span><label class="toggle"><input type="checkbox" id="swMove" checked aria-label="Moving instruction line"><i></i></label></div>
+      <div>
+        <p class="hint" style="margin-bottom:8px">Colours per warning level. Try your own before you set them in your system.</p>
+        <div class="colours">
+          <label>Green<input type="color" id="c-green" value="#4caf50"></label>
+          <label>Yellow<input type="color" id="c-yellow" value="#ffc400"></label>
+          <label>Orange<input type="color" id="c-orange" value="#ff6d00"></label>
+          <label>Red<input type="color" id="c-red" value="#ff1744"></label>
+        </div>
+        <div class="row" style="margin-top:8px"><button class="btn small" type="button" id="resetColours">Reset colours</button></div>
+      </div>
+      <label class="hint" id="langWrap" hidden>Language shown<select class="in" id="lang"></select></label>
+      <p class="more">Only the look changes. The alert text is always shown exactly as written.</p>
+    </section>
+    <section class="panel" aria-labelledby="h4">
+      <h2 class="step" id="h4"><span class="n">4</span>Tell us</h2>
+      <div class="row"><button class="btn" type="button" id="capBtn">Capture screen</button></div>
+      <p class="hint">Takes a picture of the screen you are looking at, to save or send to us.</p>
+      <div id="rateBox"></div>
+      <div class="prog" id="prog"></div>
+    </section>
+  </aside>
+</div>
+
+<footer>
+  Run by MTÜ Green Media Foundation (Estonia, registry 80661721) with Smartnet (Georgia) and Infozavri Group (Georgia). Teimuraz Tsagareishvili founded Green Media Foundation and Smartnet; Infozavri is independently owned.
+  CAP 1.2 as published (OASIS; ITU-T X.1303 bis). No AI and no translation touch the alert text. The layout is CAP24’s draft for discussion, not a standard.
+  · <a href="/take-part">How to take part</a> · <a href="mailto:hello@greenmediafoundation.org">hello@greenmediafoundation.org</a>
+</footer>
+
+<div class="ov" id="join" hidden role="dialog" aria-modal="true" aria-labelledby="join-h">
+  <form class="ov-box" id="joinForm">
+    <h2 id="join-h">Join the CAP24 test programme</h2>
+    <p class="hint">For alerting authorities, IPTV and OTT operators, broadcasters, media and Deaf associations. Joining counts your tests for our reports and lets you send us pictures and comments. Free. <a href="/take-part" target="_blank" rel="noopener">How it works</a></p>
+    <label>Organisation <input class="in" id="j-org" required maxlength="120"></label>
+    <label>Type of organisation
+      <select class="in" id="j-type" required>
+        <option value="">Choose…</option>
+        <option value="met">Meteorological or hydrological service</option>
+        <option value="civil">Civil protection or emergency agency</option>
+        <option value="other-authority">Other alerting authority</option>
+        <option value="iptv">IPTV or OTT operator</option>
+        <option value="broadcaster">TV or radio broadcaster</option>
+        <option value="media">Other media</option>
+        <option value="deaf">Deaf association</option>
+        <option value="other">Other</option>
+      </select></label>
+    <label>Country <input class="in" id="j-country" required maxlength="60"></label>
+    <label>Your name (optional) <input class="in" id="j-name" maxlength="120"></label>
+    <label>Work email (for us to reply; never shared) <input class="in" id="j-email" type="email" required maxlength="160"></label>
+    <label class="consent"><input type="checkbox" id="j-consent" required> <span id="j-consent-text">Loading the consent text…</span></label>
+    <div class="row"><button class="btn go" type="submit">Join</button><button class="btn" type="button" data-close="join">Cancel</button><span class="status" id="j-status"></span></div>
+  </form>
+</div>
+<div class="ov" id="cap" hidden role="dialog" aria-modal="true" aria-labelledby="cap-h">
+  <form class="ov-box" id="capForm">
+    <h2 id="cap-h">Screen capture</h2>
+    <img id="capImg" alt="Picture of the screen" style="width:100%;border:1px solid var(--border-hi);border-radius:6px">
+    <div class="row"><button class="btn" type="button" id="capSave">Save picture</button><span class="status">Saved to your computer only.</span></div>
+    <div id="capSend">
+      <div class="row" role="radiogroup" aria-label="Kind of comment">
+        <label class="hint"><input type="radio" name="capk" value="works"> Works for us</label>
+        <label class="hint"><input type="radio" name="capk" value="problem" checked> Problem</label>
+        <label class="hint"><input type="radio" name="capk" value="idea"> Idea or change we would like</label>
+      </div>
+      <label>What should we look at? (optional)<textarea class="xml" id="capText" maxlength="2000" style="min-height:80px;font-family:var(--ff-body);font-size:14px"></textarea></label>
+      <div class="row"><button class="btn go" type="submit">Send to Green Media Foundation</button><span class="status" id="capStatus"></span></div>
+    </div>
+    <p class="hint" id="capJoin" hidden>To send pictures to us, <a href="#" id="capJoinLink">join the test programme</a>.</p>
+    <div class="row"><button class="btn" type="button" data-close="cap">Close</button></div>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+// ── CAP 1.2 checks (same rules as the specialist dashboard) ──
+const parsePolygon = str => str.trim().split(/\s+/).map(p => p.split(',').map(Number)).filter(p => p.length === 2 && !isNaN(p[0]));
+const CAP_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+const toMs = iso => { if (!iso) return null; const v = Date.parse(iso); return isNaN(v) ? null : v; };
+function parseRefs(str) {
+    return (str || '').trim().split(/\s+/).filter(Boolean).map(tok => {
+        const p = tok.split(',');
+        return { raw: tok, sender: p[0], identifier: p[1], sent: p[2], ok: p.length === 3 && !!p[0] && !!p[1] && CAP_TS.test(p[2] || '') };
+    });
+}
+const ENUM = {
+    status: ['Actual', 'Exercise', 'System', 'Test', 'Draft'],
+    msgType: ['Alert', 'Update', 'Cancel', 'Ack', 'Error'],
+    scope: ['Public', 'Restricted', 'Private'],
+    category: ['Geo', 'Met', 'Safety', 'Security', 'Rescue', 'Fire', 'Health', 'Env', 'Transport', 'Infra', 'CBRNE', 'Other'],
+    responseType: ['Shelter', 'Evacuate', 'Prepare', 'Execute', 'Avoid', 'Monitor', 'Assess', 'AllClear', 'None'],
+    urgency: ['Immediate', 'Expected', 'Future', 'Past', 'Unknown'],
+    severity: ['Extreme', 'Severe', 'Moderate', 'Minor', 'Unknown'],
+    certainty: ['Observed', 'Likely', 'Possible', 'Unlikely', 'Unknown'],
+};
+const CAP_NS = 'urn:oasis:names:tc:emergency:cap:1.2';
+function validateCap(xml) {
+    const out = [], add = (st, msg) => out.push({ st, msg });
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) { add('fail', 'XML is not well-formed'); return { out, summary: null }; }
+    const root = doc.documentElement;
+    if (root.localName !== 'alert') { add('fail', `Root element is <${root.localName}>, expected <alert>`); return { out, summary: null }; }
+    if (root.namespaceURI === CAP_NS) add('pass', 'Namespace CAP 1.2'); else add('fail', `Namespace "${root.namespaceURI || 'none'}", expected ${CAP_NS}`);
+    const kids = (n, name) => [...n.children].filter(c => c.localName === name);
+    const txt = (n, name) => { const k = kids(n, name)[0]; return k ? k.textContent.trim() : null; };
+    const ts = (label, v, required) => {
+        if (v == null) { if (required) add('fail', `<${label}> missing`); return; }
+        if (/Z$/.test(v)) add('fail', `<${label}> "${v}": "Z" is not allowed; write the offset, UTC as -00:00`);
+        else if (!CAP_TS.test(v)) add('fail', `<${label}> "${v}": expected YYYY-MM-DDThh:mm:ss±hh:mm`);
+        else if (v.endsWith('+00:00')) add('warn', `<${label}> "${v}": CAP 1.2 writes UTC as -00:00. Accepted, flagged`);
+        else add('pass', `<${label}> ${v}`);
+    };
+    const en = (label, v, list, required = true) => {
+        if (v == null) { if (required) add('fail', `<${label}> missing`); return; }
+        if (list.includes(v)) add('pass', `<${label}> ${v}`);
+        else if (label === 'certainty' && v === 'Very Likely') add('warn', '<certainty> "Very Likely" is kept for backward compatibility only; use "Likely"');
+        else add('fail', `<${label}> "${v}" is not a CAP 1.2 value`);
+    };
+
+    const a = {};
+    for (const f of ['identifier', 'sender', 'sent', 'status', 'msgType', 'scope']) a[f] = txt(root, f);
+    for (const f of ['identifier', 'sender']) {
+        if (a[f] == null) add('fail', `<${f}> missing`);
+        else if (/[\s,<&]/.test(a[f])) add('fail', `<${f}> must not contain spaces, commas or < &`);
+        else add('pass', `<${f}> ${a[f]}`);
+    }
+    ts('sent', a.sent, true);
+    en('status', a.status, ENUM.status);
+    en('msgType', a.msgType, ENUM.msgType);
+    en('scope', a.scope, ENUM.scope);
+    if (a.scope === 'Restricted' && !txt(root, 'restriction')) add('fail', 'scope Restricted needs <restriction>');
+    if (a.scope === 'Private' && !txt(root, 'addresses')) add('fail', 'scope Private needs <addresses>');
+    const refs = txt(root, 'references');
+    if ((a.msgType === 'Update' || a.msgType === 'Cancel') && !refs) add('warn', `msgType ${a.msgType} without <references>: nothing to replace or cancel`);
+    if (refs) parseRefs(refs).forEach(r => add(r.ok ? 'pass' : 'fail', `reference ${r.raw}${r.ok ? '' : ': expected sender,identifier,sent'}`));
+
+    const infos = kids(root, 'info');
+    if (!infos.length) add('warn', 'No <info>: nothing to display');
+    const blocks = infos.map((inf, idx) => {
+        const lang = txt(inf, 'language') || 'en-US';
+        const tag = `info[${idx + 1}] ${lang}`;
+        const cats = kids(inf, 'category').map(c => c.textContent.trim());
+        if (!cats.length) add('fail', `${tag}: <category> missing`);
+        cats.forEach(c => { if (!ENUM.category.includes(c)) add('fail', `${tag}: <category> "${c}" is not a CAP 1.2 value`); });
+        if (!txt(inf, 'event')) add('fail', `${tag}: <event> missing`);
+        kids(inf, 'responseType').forEach(r => { const v = r.textContent.trim(); if (!ENUM.responseType.includes(v)) add('fail', `${tag}: <responseType> "${v}" is not a CAP 1.2 value`); });
+        for (const f of ['urgency', 'severity', 'certainty']) { const v = txt(inf, f); const before = out.length; en(f, v, ENUM[f]); for (let i = before; i < out.length; i++) out[i].msg = `${tag}: ${out[i].msg}`; }
+        for (const f of ['effective', 'onset', 'expires']) { const v = txt(inf, f); if (v != null) { const before = out.length; ts(f, v, false); for (let i = before; i < out.length; i++) out[i].msg = `${tag}: ${out[i].msg}`; } }
+        const exp = toMs(txt(inf, 'expires')), snt = toMs(a.sent);
+        if (exp != null && snt != null && exp <= snt) add('warn', `${tag}: <expires> is not after <sent>`);
+        kids(inf, 'area').forEach((ar, k) => {
+            if (!txt(ar, 'areaDesc')) add('fail', `${tag} area[${k + 1}]: <areaDesc> missing`);
+            kids(ar, 'polygon').forEach(pg => {
+                const pts = parsePolygon(pg.textContent);
+                const closed = pts.length && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1];
+                const inRange = pts.every(([la, lo]) => Math.abs(la) <= 90 && Math.abs(lo) <= 180);
+                if (pts.length < 4 || !closed) add('fail', `${tag} area[${k + 1}]: <polygon> needs 4+ points, first = last`);
+                else if (!inRange) add('fail', `${tag} area[${k + 1}]: <polygon> coordinate out of range (lat,lon)`);
+                else add('pass', `${tag} area[${k + 1}]: <polygon> ${pts.length} points, closed`);
+            });
+        });
+        kids(inf, 'resource').forEach((rs, k) => {
+            const mt = txt(rs, 'mimeType') || '';
+            if (!txt(rs, 'resourceDesc')) add('fail', `${tag} resource[${k + 1}]: <resourceDesc> missing`);
+            if (!mt) add('fail', `${tag} resource[${k + 1}]: <mimeType> missing`);
+            if (/^audio\//i.test(mt)) add(txt(rs, 'digest') ? 'pass' : 'warn', `${tag} resource[${k + 1}]: audio ${mt}${txt(rs, 'digest') ? ' with <digest>' : ' without <digest>: a relay could not verify it'}`);
+        });
+        return { lang, event: txt(inf, 'event'), severity: txt(inf, 'severity'), headline: txt(inf, 'headline') };
+    });
+    return { out, summary: { ...a, blocks } };
+}
+
+
+// ── Parse the alert for display ──
+function parseAlert(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) return null;
+  const root = doc.documentElement; if (root.localName !== 'alert') return null;
+  const kids = (n, name) => [...n.children].filter(c => c.localName === name);
+  const txt = (n, name) => { const k = kids(n, name)[0]; return k ? k.textContent.trim() : null; };
+  const a = {}; for (const f of ['identifier', 'sender', 'sent', 'status', 'msgType', 'scope']) a[f] = txt(root, f);
+  a.infos = kids(root, 'info').map(inf => {
+    const b = {}; for (const f of ['language', 'event', 'urgency', 'severity', 'certainty', 'headline', 'description', 'instruction', 'senderName', 'onset', 'effective', 'expires', 'web']) b[f] = txt(inf, f);
+    b.language = b.language || 'en-US';
+    b.responseType = kids(inf, 'responseType').map(n => n.textContent.trim());
+    b.params = {}; kids(inf, 'parameter').forEach(p => { const k = txt(p, 'valueName'); if (k && !(k in b.params)) b.params[k] = txt(p, 'value') || ''; });
+    b.areas = kids(inf, 'area').map(ar => ({ desc: txt(ar, 'areaDesc') || '', polygons: kids(ar, 'polygon').map(p => parsePolygon(p.textContent)), circles: kids(ar, 'circle').map(c => { const m = c.textContent.trim().split(/[\s,]+/).map(Number); return m.length === 3 && m.every(x => !isNaN(x)) ? { lat: m[0], lon: m[1], km: m[2] } : null; }).filter(Boolean) }));
+    return b;
+  });
+  return a.infos.length ? a : null;
+}
+
+// ── Levels and colours ──
+const DEFAULT_COLOURS = { green: '#4caf50', yellow: '#ffc400', orange: '#ff6d00', red: '#ff1744' };
+const LEVEL_INK = { green: '#071509', yellow: '#171200', orange: '#170900', red: '#ffffff' };
+const SEV_KEY = { Extreme: 'red', Severe: 'red', Moderate: 'yellow', Minor: 'yellow' };
+const colours = { ...DEFAULT_COLOURS };
+function inkFor(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, bl = n & 255; return (0.299 * r + 0.587 * g + 0.114 * bl) > 150 ? '#111' : '#fff'; }
+function levelOf(b) {
+  const al = b.params.awareness_level;
+  if (al) { const w = (al.split(';')[1] || '').trim().toLowerCase(); if (DEFAULT_COLOURS[w]) return { key: w, label: 'WARNING LEVEL', text: al, declared: true }; }
+  const k = SEV_KEY[b.severity];
+  return { key: k || null, label: 'SEVERITY', text: (b.severity || 'Unknown').toUpperCase(), declared: false };
+}
+function colourOf(lv) { return lv.key ? colours[lv.key] : '#607080'; }
+
+// ── State ──
+let alertNow = null, infoIdx = 0, view = 'tv', fromSample = false;
+const fmt = iso => { if (!iso) return '—'; const d = new Date(iso); if (isNaN(d)) return iso; const m = /([+-]\d{2}):?(\d{2})$/.exec(iso); return iso.slice(0, 16).replace('T', ' ') + (m ? ` (UTC${m[1]}:${m[2]})` : ''); };
+
+// ── Render everything ──
+function render() {
+  const a = alertNow;
+  const stage = $('tvStage');
+  stage.classList.toggle('no-qr', !$('swQr').checked);
+  stage.classList.toggle('no-sign', !$('swSign').checked);
+  if (!a) { $('tvfit').classList.remove('alert'); return; }
+  const b = a.infos[infoIdx] || a.infos[0], lv = levelOf(b), c = colourOf(lv), ink = lv.key && colours[lv.key] === DEFAULT_COLOURS[lv.key] ? LEVEL_INK[lv.key] : inkFor(c);
+  for (const n of [stage, $('phHead'), $('post'), $('crawl'), document.querySelector('.post-meta .av'), document.querySelector('.ph-body')]) if (n) { n.style.setProperty('--sev-color', c); n.style.setProperty('--sev-ink', ink); n.style.setProperty('--c', c); n.style.setProperty('--ink', ink); }
+  const areaNames = b.areas.map(x => x.desc).filter(Boolean);
+
+  // TV
+  const ev = b.event || ''; const evEl = $('tvEvent'); evEl.textContent = ev; evEl.style.fontSize = ev.length <= 24 ? '58px' : ev.length <= 44 ? '44px' : '32px'; evEl.lang = b.language;
+  $('tvSev').textContent = (b.severity || 'Unknown').toUpperCase(); $('tvLang').textContent = b.language;
+  $('tvSender').textContent = b.senderName || a.sender || '—';
+  const hl = b.headline || b.event || ''; const hlEl = $('tvHeadline'); hlEl.textContent = hl; hlEl.style.fontSize = hl.length <= 70 ? '40px' : hl.length <= 130 ? '34px' : '28px';
+  $('tvLevelLbl').textContent = lv.label; $('tvLevel').textContent = lv.text;
+  const sc = $('tvScale'); sc.replaceChildren(); sc.style.display = lv.declared ? '' : 'none';
+  if (lv.declared) for (const k of ['green', 'yellow', 'orange', 'red']) { const d = el('div', k === lv.key ? 'on' : ''); d.style.background = colours[k]; sc.append(d); }
+  const trip = $('tvTrip'); trip.replaceChildren(); for (const [k, v] of [['Severity', b.severity], ['Urgency', b.urgency], ['Certainty', b.certainty]]) { const s = el('span'); s.append(el('em', null, k), document.createTextNode(v || '—')); trip.append(s); }
+  $('tvDesc').textContent = b.description || 'No description in this message.';
+  const resp = $('tvResp'); resp.replaceChildren(); if (b.responseType.length) { resp.append(el('span', 'lbl', 'RESPONSE')); b.responseType.forEach(r => resp.append(el('span', 'chip', r))); }
+  const meta = $('tvMeta'); meta.replaceChildren(); const addM = (k, v) => { if (!v) return; const s = el('span'); s.append(el('em', null, k), document.createTextNode(v)); meta.append(s); };
+  addM('CAP status · type', [a.status, a.msgType].filter(Boolean).join(' · ')); addM('Sent', fmt(a.sent)); addM('Valid until', b.expires ? fmt(b.expires) : 'not stated');
+  $('tvAreas').textContent = areaNames.join('\n') || 'No area name in this message.';
+  drawMap(b, c);
+  const qr = $('tvQr'); qr.replaceChildren();
+  try { const q = qrcode(0, 'M'); q.addData('https://test.cap24.org/take-part'); q.make(); const code = el('div', 'code'); code.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); const cap = el('div', 'cap'); cap.append(el('b', null, 'SCAN'), document.createTextNode('In service this opens the alert on a phone. Test: opens the programme page.')); qr.append(code, cap); } catch (e) { qr.append(el('div', 'cap', 'QR code library not loaded.')); }
+  const sp = $('spStage'); sp.replaceChildren(); sp.insertAdjacentHTML('beforeend', '<svg class="figure" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="12" r="6"/><path d="M12 44V30a12 12 0 0 1 24 0v14M14 30l-6-8M34 30l6-8"/></svg>');
+  sp.append(el('div', 'code', lv.declared ? `${lv.key.toUpperCase()} WARNING` : (b.severity || 'ALERT').toUpperCase()), el('div', 'todo', 'Clip not recorded yet'));
+  const instr = $('tvInstr'), tk = $('tvTicker');
+  if (b.instruction) { tk.style.visibility = ''; instr.textContent = b.instruction; instr.lang = b.language; instr.style.animationDuration = Math.max(12, Math.round((b.instruction.length * 18 + 1500) / 160)) + 's'; instr.style.animationPlayState = $('swMove').checked ? 'running' : 'paused'; instr.style.paddingLeft = $('swMove').checked ? '' : '24px'; }
+  else tk.style.visibility = 'hidden';
+  $('tvfit').classList.add('alert'); fitTv(); tick();
+
+  // Phone
+  $('phEv').textContent = b.event || 'Alert'; $('phSub').textContent = `${lv.text} · TEST · ${b.language}`;
+  const pb = $('phBody'); pb.replaceChildren();
+  const sec = (k, v, cls) => { if (!v) return; pb.append(el('div', 'ph-k', k), el('div', 'ph-box' + (cls ? ' ' + cls : ''), v)); };
+  pb.append(el('h3', null, hl));
+  sec('What to do', b.instruction, 'instr'); sec('What is happening', b.description); sec('Where', areaNames.join('\n'));
+  sec('When', `Sent ${fmt(a.sent)}\nValid until ${b.expires ? fmt(b.expires) : 'not stated'}`);
+  pb.append(el('div', 'ph-foot', `Source: ${b.senderName || a.sender || '—'} · CAP24 TEST STUDIO · not an official page`));
+
+  // Social
+  $('poEv').textContent = b.event || 'Alert'; $('poBadge').textContent = lv.text; $('poLang').textContent = b.language;
+  $('poArea').textContent = areaNames.slice(0, 2).join(' · ') + (areaNames.length > 2 ? ` +${areaNames.length - 2}` : '') || '—';
+  const pt = $('poTxt'); pt.replaceChildren(el('p', 'p1', hl)); if (b.instruction) pt.append(el('p', null, b.instruction)); else if (b.description) pt.append(el('p', null, b.description));
+  $('poSender').textContent = b.senderName || a.sender || '—'; $('poTime').textContent = b.expires ? 'Until ' + fmt(b.expires) : '';
+
+  // Text only
+  const crawl = [b.event, b.headline, areaNames.length ? 'Area: ' + areaNames.join(', ') : '', b.instruction, b.expires ? 'Until ' + fmt(b.expires) : '', 'Source: ' + (b.senderName || a.sender || '')].filter(Boolean).map(end).join(' ');
+  $('crawlText').textContent = crawl; $('crawlText').style.animationDuration = Math.max(14, Math.round(crawl.length / 9)) + 's';
+  const pages = $('pages'); pages.replaceChildren();
+  const words = crawl.split(/\s+/); const P = []; let cur = '';
+  for (const w of words) { if ((cur + ' ' + w).trim().length > 93) { P.push(cur.trim()); cur = w; } else cur += ' ' + w; } if (cur.trim()) P.push(cur.trim());
+  P.slice(0, 15).forEach((t, i) => { const pre = el('pre'); pre.append(el('b', null, `Page ${i + 1} of ${Math.min(P.length, 15)}`), document.createTextNode(t)); pages.append(pre); });
+  if (P.length > 15) pages.append(el('p', 'hint', `${P.length - 15} more page(s) would not fit the 15-page limit.`));
+}
+const end = s => /[.!?…:;]$/.test(s.trim()) ? s.trim() : s.trim() + '.';
+
+function drawMap(b, colour) {
+  const host = $('tvMap'); host.replaceChildren();
+  const pts = [];
+  b.areas.forEach(ar => { ar.polygons.forEach(p => p.forEach(q => pts.push(q))); ar.circles.forEach(c => { const dLat = c.km / 111, dLon = c.km / (111 * Math.cos(c.lat * Math.PI / 180) || 1); pts.push([c.lat - dLat, c.lon - dLon], [c.lat + dLat, c.lon + dLon]); }); });
+  if (!pts.length) { host.append(el('div', 'tv-small', 'No area shape in this message (area names only).')); host.firstChild.style.padding = '20px'; return; }
+  let y0 = Math.min(...pts.map(p => p[0])), y1 = Math.max(...pts.map(p => p[0])), x0 = Math.min(...pts.map(p => p[1])), x1 = Math.max(...pts.map(p => p[1]));
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.25 + 0.05; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  const W = 476, H = 330, kx = Math.cos((y0 + y1) / 2 * Math.PI / 180);
+  const s = Math.min(W / ((x1 - x0) * kx), H / (y1 - y0)), ox = (W - (x1 - x0) * kx * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+  const P = (lat, lon) => [ox + (lon - x0) * kx * s, oy + (y1 - lat) * s];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#0a1220"/>`;
+  for (let g = Math.ceil(x0); g <= x1; g++) { const [x] = P(y0, g); svg += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#18243a"/>`; }
+  for (let g = Math.ceil(y0); g <= y1; g++) { const [, y] = P(g, x0); svg += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#18243a"/>`; }
+  b.areas.forEach(ar => {
+    ar.polygons.forEach(p => { svg += `<polygon points="${p.map(q => P(q[0], q[1]).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${colour}" fill-opacity="0.35" stroke="${colour}" stroke-width="3"/>`; });
+    ar.circles.forEach(c => { const [cx, cy] = P(c.lat, c.lon); svg += `<circle cx="${cx}" cy="${cy}" r="${(c.km / 111) * s}" fill="${colour}" fill-opacity="0.35" stroke="${colour}" stroke-width="3"/>`; });
+  });
+  svg += `<text x="10" y="${H - 10}" fill="#8fa0bd" font-family="monospace" font-size="13">Shape as sent · grid 1°</text></svg>`;
+  host.innerHTML = svg;
+}
+function fitTv() {
+  const g = $('glass').getBoundingClientRect(), k = Math.min(g.width / 1920, g.height / 1080);
+  $('tvStage').style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+function tick() { const d = new Date(), p = n => String(n).padStart(2, '0'); $('tvClock').replaceChildren(document.createTextNode(`${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`), el('small', null, 'UTC')); }
+setInterval(tick, 20000); addEventListener('resize', fitTv);
+
+// ── Show on screen ──
+function check() {
+  const xml = $('xml').value.trim(), box = $('verdict');
+  if (!xml) { box.replaceChildren(); return null; }
+  const { out, summary } = validateCap(xml);
+  const fails = out.filter(o => o.st === 'fail').length, warns = out.filter(o => o.st === 'warn').length;
+  const v = el('div', 'verdict ' + (fails ? 'bad' : warns ? 'warn' : 'ok'));
+  v.append(el('b', null, fails ? `${fails} error${fails > 1 ? 's' : ''} in the CAP 1.2 check` : warns ? `Valid CAP 1.2 · ${warns} warning${warns > 1 ? 's' : ''}` : 'Valid CAP 1.2'));
+  v.append(el('div', 'hint', fails ? 'Shown anyway where possible, so you can see the look. A real relay would reject this message.' : 'Ready for the screen.'));
+  const det = el('details'); det.append(el('summary', null, 'See every check'));
+  const ul = el('ul', 'checks'); out.forEach(o => { const li = el('li'); li.append(el('span', 'st ' + o.st, o.st.toUpperCase()), el('span', null, o.msg)); ul.append(li); }); det.append(ul);
+  if (fails) det.open = true;
+  v.append(det); box.replaceChildren(v);
+  return { fails, warns, summary };
+}
+function show() {
+  const res = check(); if (!res) { $('verdict').replaceChildren(el('div', 'verdict bad', 'Paste or upload an alert first.')); return; }
+  const a = parseAlert($('xml').value);
+  if (!a) { alertNow = null; render(); $('screenNote').textContent = 'This message cannot be shown: it is not readable CAP with at least one info block.'; progResult(res); return; }
+  alertNow = a; infoIdx = Math.max(0, a.infos.findIndex(b => /^en/i.test(b.language)));
+  const sel = $('lang'); sel.replaceChildren(...a.infos.map((b, i) => { const o = el('option', null, `${b.language} · ${b.event || ''}`); o.value = i; return o; })); sel.value = infoIdx;
+  $('langWrap').hidden = a.infos.length < 2;
+  render(); progResult(res); askRating();
+  $('screenNote').textContent = { tv: 'On TV the alert covers the whole picture, as CAP24 proposes. The programme is behind it.', phone: 'The page a viewer opens from the QR code.', social: 'A square post for any platform.', text: 'For screens and channels that can only show text.' }[view];
+}
+$('show').onclick = show;
+$('file').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 2e6) { $('verdict').replaceChildren(el('div', 'verdict bad', 'File larger than 2 MB.')); return; } const r = new FileReader(); r.onload = () => { $('xml').value = String(r.result || ''); fromSample = false; show(); }; r.readAsText(f); e.target.value = ''; };
+$('xml').addEventListener('input', () => { fromSample = false; });
+$('clear').onclick = () => { $('xml').value = ''; $('verdict').replaceChildren(); alertNow = null; render(); $('rateBox').replaceChildren(); };
+$('lang').onchange = e => { infoIdx = +e.target.value; render(); };
+document.querySelectorAll('.views button').forEach(bt => bt.onclick = () => {
+  view = bt.dataset.view;
+  document.querySelectorAll('.views button').forEach(x => x.setAttribute('aria-selected', String(x === bt)));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  $('screenNote').textContent = { tv: 'On TV the alert covers the whole picture, as CAP24 proposes. The programme is behind it.', phone: 'The page a viewer opens from the QR code.', social: 'A square post for any platform.', text: 'For screens and channels that can only show text.' }[view];
+  if (view === 'tv') fitTv();
+});
+for (const id of ['swQr', 'swSign', 'swMove']) $(id).onchange = render;
+for (const k of Object.keys(DEFAULT_COLOURS)) $('c-' + k).oninput = e => { colours[k] = e.target.value; render(); };
+$('resetColours').onclick = () => { Object.assign(colours, DEFAULT_COLOURS); for (const k in DEFAULT_COLOURS) $('c-' + k).value = DEFAULT_COLOURS[k]; render(); };
+
+// ── Samples (never counted) ──
+function iso(ms) { const d = new Date(ms + 2 * 3600e3); return d.toISOString().slice(0, 19) + '+02:00'; }
+const SAMPLES = {
+  wind: () => `<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>CAP24-STUDIO-SAMPLE-1</identifier>
+  <sender>sandbox@cap24.test</sender>
+  <sent>${iso(Date.now())}</sent>
+  <status>Exercise</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <info>
+    <language>en-GB</language>
+    <category>Met</category>
+    <event>Strong wind</event>
+    <responseType>Prepare</responseType>
+    <urgency>Expected</urgency>
+    <severity>Moderate</severity>
+    <certainty>Likely</certainty>
+    <expires>${iso(Date.now() + 12 * 3600e3)}</expires>
+    <senderName>Sample Weather Service (not real)</senderName>
+    <headline>Yellow warning: strong wind along the coast tonight</headline>
+    <description>South-westerly wind with gusts of 20 to 25 m/s is expected along the coast from the evening. Falling branches and short power cuts are possible.</description>
+    <instruction>Secure loose objects outdoors. Avoid the shore and forests during the strongest gusts. Follow updates from your weather service.</instruction>
+    <parameter><valueName>awareness_level</valueName><value>2; yellow; Moderate</value></parameter>
+    <parameter><valueName>awareness_type</valueName><value>1; Wind</value></parameter>
+    <area>
+      <areaDesc>Coastal area (sample)</areaDesc>
+      <polygon>59.6,23.4 59.7,25.2 59.3,25.6 59.2,24.0 59.6,23.4</polygon>
+    </area>
+  </info>
+  <info>
+    <language>et-EE</language>
+    <category>Met</category>
+    <event>Tugev tuul</event>
+    <responseType>Prepare</responseType>
+    <urgency>Expected</urgency>
+    <severity>Moderate</severity>
+    <certainty>Likely</certainty>
+    <expires>${iso(Date.now() + 12 * 3600e3)}</expires>
+    <senderName>Näidisilmateenistus (mitte päris)</senderName>
+    <headline>Kollane hoiatus: täna öösel rannikul tugev tuul</headline>
+    <description>Õhtust on rannikul oodata edelatuult, puhanguti 20–25 m/s.</description>
+    <instruction>Kinnitage lahtised esemed. Vältige tugevate puhangute ajal randa ja metsa.</instruction>
+    <parameter><valueName>awareness_level</valueName><value>2; yellow; Moderate</value></parameter>
+    <area>
+      <areaDesc>Rannikuala (näidis)</areaDesc>
+      <polygon>59.6,23.4 59.7,25.2 59.3,25.6 59.2,24.0 59.6,23.4</polygon>
+    </area>
+  </info>
+</alert>`,
+  broken: () => `<?xml version="1.0" encoding="UTF-8"?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>CAP24-STUDIO-SAMPLE-2</identifier>
+  <sender>sandbox@cap24.test</sender>
+  <sent>2026-12-22T10:00:00Z</sent>
+  <status>Actual</status>
+  <msgType>Update</msgType>
+  <scope>Public</scope>
+  <info>
+    <category>Met</category>
+    <event>Heavy rain</event>
+    <urgency>Soon</urgency>
+    <severity>Severe</severity>
+    <certainty>Likely</certainty>
+    <headline>Heavy rain warning</headline>
+    <area><areaDesc>River valley (sample)</areaDesc><circle>41.7,44.8 25</circle></area>
+  </info>
+</alert>`
+};
+document.querySelectorAll('[data-sample]').forEach(bt => bt.onclick = () => { $('xml').value = SAMPLES[bt.dataset.sample](); fromSample = true; show(); });
+
+// ── Test programme: nothing is sent until an organisation joins ──
+const PROG = { id: null, org: null, country: null, consent: null, shot: null, stats: null };
+try { const v = JSON.parse(localStorage.getItem('cap24-programme') || 'null'); if (v && /^[a-f0-9]{32}$/.test(v.id)) Object.assign(PROG, v); } catch (e) {}
+const progSave = () => { try { localStorage.setItem('cap24-programme', JSON.stringify({ id: PROG.id, org: PROG.org, country: PROG.country })); } catch (e) {} };
+async function api(path, body) {
+  const r = await fetch('/api' + path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403 && j.error === 'not-joined') { PROG.id = null; progSave(); renderProg(); }
+  return { ok: r.ok, j };
+}
+const refreshStats = () => api('/stats').then(({ ok, j }) => { if (ok) { PROG.stats = j; renderProg(); } }).catch(() => {});
+function renderProg() {
+  const box = $('prog'), s = PROG.stats;
+  const st = s ? el('span', 'stat', `So far: ${s.tests} counted test${s.tests === 1 ? '' : 's'} by ${s.organisations} organisation${s.organisations === 1 ? '' : 's'} in ${s.countries} countr${s.countries === 1 ? 'y' : 'ies'}.`) : '';
+  if (PROG.id) {
+    const leave = el('button', 'btn small', 'Leave the programme'); leave.type = 'button';
+    leave.onclick = async () => { if (!leave.dataset.sure) { leave.dataset.sure = 1; leave.textContent = 'Click again: delete our records and leave'; return; } await api('/leave', { id: PROG.id }).catch(() => {}); PROG.id = null; progSave(); renderProg(); refreshStats(); };
+    box.replaceChildren(el('div', null, `Test programme: your checks are counted for ${PROG.org} (${PROG.country}).`), st, leave);
+  } else {
+    const join = el('button', 'btn', 'Join the test programme'); join.type = 'button'; join.onclick = openJoin;
+    box.replaceChildren(el('div', 'hint', 'Nothing is counted or sent unless your organisation joins the test programme.'), join, st);
+  }
+}
+async function openJoin() {
+  $('j-status').textContent = ''; $('join').hidden = false; $('j-org').focus();
+  if (!PROG.consent) { const { ok, j } = await api('/consent-text').catch(() => ({ ok: false })); if (ok) { PROG.consent = j; $('j-consent-text').textContent = j.text; } else $('j-consent-text').textContent = 'The consent text could not be loaded. Please try again later.'; }
+}
+$('joinForm').onsubmit = async ev => {
+  ev.preventDefault(); if (!PROG.consent) return;
+  $('j-status').textContent = 'Joining…';
+  const { ok, j } = await api('/join', { org: $('j-org').value, orgType: $('j-type').value, country: $('j-country').value, name: $('j-name').value, email: $('j-email').value, consent: $('j-consent').checked, consentVersion: PROG.consent.version }).catch(() => ({ ok: false, j: {} }));
+  if (!ok) { $('j-status').textContent = j.error === 'too-many' ? 'Too many sign-ups from this network today.' : 'Not joined. Please check the fields.'; return; }
+  Object.assign(PROG, { id: j.id, org: j.org, country: j.country }); progSave(); $('join').hidden = true; renderProg(); refreshStats();
+};
+function progResult(res) {
+  if (!PROG.id || fromSample || /sandbox@cap24\.test/.test($('xml').value)) return;
+  api('/result', { id: PROG.id, kind: 'load', valid: !res.fails, errors: res.fails, warnings: res.warns, status: res.summary && res.summary.status, msgType: res.summary && res.summary.msgType }).then(refreshStats).catch(() => {});
+}
+function askRating() {
+  const box = $('rateBox'); box.replaceChildren();
+  if (!alertNow) return;
+  const r = el('div', 'rate'); r.append(el('span', null, 'Did it look right for your alert?'));
+  [['yes', 'Yes'], ['partly', 'Partly'], ['no', 'No']].forEach(([v, t]) => { const b = el('button', 'btn small', t); b.type = 'button';
+    b.onclick = () => { if (PROG.id && !fromSample) api('/rating', { id: PROG.id, rating: v }).catch(() => {}); r.replaceChildren(el('span', 'hint', v === 'yes' ? 'Thank you.' : 'Thank you. A screen capture with a comment helps us most.')); };
+    r.append(b); });
+  box.append(r);
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { $(b.dataset.close).hidden = true; });
+$('capJoinLink').onclick = e => { e.preventDefault(); $('cap').hidden = true; openJoin(); };
+
+// ── Screen capture: the browser asks what to share; one frame, cut to the screen on view ──
+$('capBtn').onclick = async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { alertBox('Screen capture is not available in this browser. Use your device’s screenshot and email it to hello@greenmediafoundation.org.'); return; }
+  let stream; try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' }); } catch (e) { return; }
+  try {
+    const v = document.createElement('video'); v.muted = true; v.srcObject = stream; await v.play(); await new Promise(r => setTimeout(r, 350));
+    const W = v.videoWidth, H = v.videoHeight, c = document.createElement('canvas');
+    const target = { tv: '.tvset', phone: '.phone', social: '.postwrap', text: '.crawlbox' }[view];
+    const rect = document.querySelector('#v-' + view + ' ' + target).getBoundingClientRect(), k = W / innerWidth;
+    if (Math.abs(W / H - innerWidth / innerHeight) < 0.03 && rect.width > 50) { c.width = Math.round(rect.width * k); c.height = Math.round(rect.height * k); c.getContext('2d').drawImage(v, rect.left * k, rect.top * k, c.width, c.height, 0, 0, c.width, c.height); }
+    else { c.width = W; c.height = H; c.getContext('2d').drawImage(v, 0, 0); }
+    PROG.shot = await new Promise(r => c.toBlob(r, 'image/png'));
+    if (PROG.shot && PROG.shot.size > 2 * 1024 * 1024) PROG.shot = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    $('capImg').src = URL.createObjectURL(PROG.shot);
+  } finally { stream.getTracks().forEach(t => t.stop()); }
+  $('capStatus').textContent = ''; $('capText').value = ''; $('capSend').hidden = !PROG.id; $('capJoin').hidden = !!PROG.id; $('cap').hidden = false;
+};
+function alertBox(t) { $('rateBox').replaceChildren(el('p', 'hint', t)); }
+$('capSave').onclick = () => { if (!PROG.shot) return; const a = document.createElement('a'); a.href = URL.createObjectURL(PROG.shot); a.download = `cap24-${view}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${PROG.shot.type === 'image/png' ? 'png' : 'jpg'}`; a.click(); };
+$('capForm').onsubmit = async ev => {
+  ev.preventDefault(); if (!PROG.id || !PROG.shot) return;
+  const fd = new FormData(); fd.set('id', PROG.id); fd.set('kind', (document.querySelector('input[name=capk]:checked') || {}).value || 'problem');
+  fd.set('comment', `[${view}] ` + $('capText').value); fd.set('image', PROG.shot, 'screen.' + (PROG.shot.type === 'image/png' ? 'png' : 'jpg'));
+  $('capStatus').textContent = 'Sending…';
+  const r = await fetch('/api/capture', { method: 'POST', body: fd }).catch(() => null);
+  $('capStatus').textContent = r && r.ok ? 'Sent. Thank you.' : 'Not sent. Please try again, or email the saved picture to hello@greenmediafoundation.org.';
+};
+
+renderProg(); refreshStats(); render(); fitTv(); tick();
+</script>
+</body>
+</html>

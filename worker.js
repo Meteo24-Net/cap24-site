@@ -28,6 +28,8 @@ export default {
     const url = new URL(request.url);
     if (url.hostname === 'test.cap24.org') {   // open test mode of the Media Dashboard: one page, no sign-in, no API
       if (url.pathname === '/' || url.pathname === '/index.html')
+        return env.ASSETS.fetch(new Request(`${url.origin}/test/studio/`, request));
+      if (url.pathname === '/dashboard' || url.pathname === '/dashboard/')
         return env.ASSETS.fetch(new Request(`${url.origin}/test/dashboard/`, request));
       if (url.pathname === '/take-part' || url.pathname === '/take-part/')
         return env.ASSETS.fetch(new Request(`${url.origin}/test/programme/`, request));
