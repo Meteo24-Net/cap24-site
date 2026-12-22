@@ -348,7 +348,7 @@
   .tv-ticker .tt.rtl { animation-direction: reverse; }
   @media (prefers-reduced-motion: reduce) { .tv-ticker .tt { animation: none; padding-left: 0; white-space: normal; font-size: 26px; } }
 
-  @media (min-width: 861px) and (max-width: 1240px) {
+  @media (min-width: 861px) and (max-width: 1500px) {
     header.site { flex-wrap: wrap; row-gap: 10px; }
     nav.modes { order: 3; width: 100%; justify-content: center; }
   }
@@ -379,7 +379,7 @@
      Shown from 15 December to 7 January by the script at the end of <main>, wide screens only, not with reduced motion. */
   .by-wrap { display: flex; align-items: center; gap: 10px; }
   .season { width: 60px; height: 60px; margin: -10px 0; pointer-events: none; display: none; }
-  @media (min-width: 1500px) { .season.on { display: block; } }
+  @media (min-width: 1800px) { .season.on { display: block; } }
   @media (prefers-reduced-motion: reduce) { .season.on { display: none; } }
 </style>
 </head>
@@ -404,6 +404,7 @@
     <a href="/context/seismic" data-mode="seismic">Earthquakes</a>
     <a href="/context/fires" data-mode="fires">Fires</a>
     <a href="/context/internet" data-mode="internet">Internet</a>
+    <a href="https://test.cap24.org/" title="Free test tool: load your own CAP alert and see it on screen. Nothing is stored.">Test your alert</a>
     <a href="/about">About</a>
   </nav>
   <div class="by-wrap"><img class="season" id="season" alt="" width="60" height="60" decoding="async"><div class="by">A Green Media Foundation demonstration</div></div>
