@@ -1,24 +1,28 @@
-// CAP24 globe looks (visual upgrade, preview stage). Plan: docs/GMF-WEB-LAYER-001.md.
+// CAP24 globe looks. Plan: docs/GMF-WEB-LAYER-001.md.
 //
 // A "look" changes how the Earth itself is drawn. It never changes alert data, alert colours or any text.
-// Chosen with ?look= in the address; without it the globe is exactly as before.
-//   ?look=dark   today's dark map, plus atmosphere glow, stars, shaded relief and the live night side
-//   ?look=sat    the same, on NASA Blue Marble imagery (a static picture of the Earth, not live)
+//   sat    NASA Blue Marble imagery (a static picture of the Earth, not live), dimmed so alerts stay brightest
+//   dark   the dark map, with shaded relief
+// Both have an atmosphere glow lit from where the sun is now, a star field and the live night side.
+// The visitor picks one with the switch on the globe; the choice is kept in this browser (localStorage).
+// ?look=sat or ?look=dark in the address picks one for that visit; ?look=plain shows the globe with no look.
 //
 // Plain script, no build step: sets window.CAP24_LOOK. index.html calls prepareStyle(style) before the map is
 // made and onStyleLoad(map) when the style has loaded, before any view adds its own layers.
 (() => {
   'use strict';
 
-  const LOOKS = { dark: 'Dark, upgraded', sat: 'Satellite' };
+  const LOOKS = { sat: 'Satellite', dark: 'Dark' };
+  const DEFAULT = 'sat';
+  const KEY = 'cap24.look';
+  const has = k => Object.prototype.hasOwnProperty.call(LOOKS, k);
   const asked = new URLSearchParams(location.search).get('look');
-  const name = Object.prototype.hasOwnProperty.call(LOOKS, asked) ? asked : '';
-  const shown = asked !== null;          // the chooser appears only when the address carries ?look
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* private window: the default is used */ }
+  const name = asked === 'plain' ? '' : has(asked) ? asked : has(saved) ? saved : DEFAULT;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = window.matchMedia('(max-width: 720px)').matches;
-  // Preview tuning only: ?atm=0..1 sets the strength of the atmosphere glow
-  const atmAsked = parseFloat(new URLSearchParams(location.search).get('atm'));
-  const ATM = atmAsked >= 0 && atmAsked <= 1 ? atmAsked : 0.3;
+  const ATM = 0.3;   // strength of the atmosphere glow
 
   // ---- Sources (all free to use with credit) ------------------------------
   // Elevation: Terrain Tiles on AWS Open Data (Mapzen "terrarium" encoding)
@@ -113,7 +117,7 @@
     // The night side, redrawn every few minutes. Three steps (sunset, civil and nautical twilight) give a soft edge
     style.sources.cap24_night = { type: 'geojson', data: nightData() };
     style.layers.splice(firstSymbol(), 0, { id: 'cap24-night', type: 'fill', source: 'cap24_night',
-      paint: { 'fill-color': '#01030a', 'fill-opacity': name === 'sat' ? 0.2 : 0.15, 'fill-antialias': false } });
+      paint: { 'fill-color': '#01030a', 'fill-opacity': name === 'sat' ? 0.24 : 0.2, 'fill-antialias': false } });
     return style;
   }
 
@@ -131,30 +135,48 @@
       setSun();
       setInterval(setSun, 5 * 60 * 1000);
     }
-    if (shown) chooser();
+    if (asked !== 'plain') { chooser(); note(); }
   }
 
   // The night shade sits under whatever a view adds later; views that tint the base map must leave it alone
   const ownLayer = id => /^cap24-/.test(id);
 
-  // ---- Preview chooser ----------------------------------------------------
+  // ---- The visitor's switch ----------------------------------------------
   function chooser() {
     if (document.getElementById('lookChooser')) return;
     const box = document.createElement('div');
     box.id = 'lookChooser';
     box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', 'Globe look (preview)');
-    const mk = (key, label) => {
-      const a = document.createElement('a');
-      const u = new URL(location.href); u.searchParams.set('look', key);
-      a.href = u.pathname + u.search;
-      a.textContent = label;
-      if (key === (name || 'now')) a.setAttribute('aria-current', 'true');
-      return a;
-    };
-    const hd = document.createElement('span'); hd.textContent = 'GLOBE LOOK · PREVIEW';
-    box.append(hd, mk('now', 'Today'), mk('dark', LOOKS.dark), mk('sat', LOOKS.sat));
+    box.setAttribute('aria-label', 'How the globe is drawn');
+    for (const [key, label] of Object.entries(LOOKS)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(key === name));
+      b.addEventListener('click', () => {
+        if (key === name) return;
+        try { localStorage.setItem(KEY, key); } catch (e) { /* not kept; the address below still carries it */ }
+        const u = new URL(location.href);
+        let kept = false; try { kept = localStorage.getItem(KEY) === key; } catch (e) { /* as above */ }
+        if (kept) u.searchParams.delete('look'); else u.searchParams.set('look', key);
+        location.assign(u.pathname + u.search + u.hash);
+      });
+      box.append(b);
+    }
     document.getElementById('map').append(box);
+  }
+
+  // One honest line under the data note: what in the picture is decoration and where it comes from
+  function note() {
+    const dn = document.getElementById('dataNote');
+    if (!dn || document.getElementById('lookNote')) return;
+    const p = document.createElement('p');
+    p.id = 'lookNote'; p.className = dn.className;
+    const b = document.createElement('strong'); b.textContent = 'Globe picture.';
+    p.append(b, document.createTextNode(name === 'sat'
+      ? ' The Earth image is NASA Blue Marble (NASA GIBS): a static picture, not a live view. The night side and the glow are drawn from where the sun is now. They are there for orientation and are not data.'
+      : ' Shaded relief: Terrain Tiles (Mapzen, AWS Open Data). The night side and the glow are drawn from where the sun is now. They are there for orientation and are not data.'));
+    dn.after(p);
   }
 
   window.CAP24_LOOK = Object.freeze({ name, reduce, prepareStyle, onStyleLoad, ownLayer, subsolar });

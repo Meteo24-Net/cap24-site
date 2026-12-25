@@ -126,7 +126,7 @@
     .explain .data-note { padding: 14px 0 0; margin-top: 4px; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.5; }
   }
   #map { position: relative; min-height: 420px; background: radial-gradient(ellipse at center, #0d1626 0%, #070a10 70%); }
-  /* Globe looks (assets/globe-look.js): a quiet star field behind the globe, and the preview chooser */
+  /* Globe looks (assets/globe-look.js): a quiet star field behind the globe, and the visitor's switch */
   #map.look-on {
     background:
       radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.75) 50%, transparent 51%),
@@ -142,12 +142,12 @@
       radial-gradient(ellipse at center, #0b1424 0%, #04060b 72%);
     background-size: 340px 300px, 410px 360px, 520px 470px, 290px 330px, 460px 390px, 380px 440px, 560px 310px, 330px 270px, 430px 520px, 270px 350px, 100% 100%;
   }
-  #lookChooser { position: absolute; top: 10px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; max-width: calc(100% - 70px);
-    padding: 6px 8px; border-radius: 8px; background: rgba(8,13,22,.86); border: 1px solid rgba(255,255,255,.14); font: 600 11px/1.2 system-ui, sans-serif; }
-  #lookChooser span { color: #9fb0c8; letter-spacing: .08em; margin-right: 4px; }
-  #lookChooser a { color: #e8eef8; text-decoration: none; padding: 5px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); }
-  #lookChooser a[aria-current] { background: #e8eef8; color: #0a0f18; border-color: #e8eef8; }
-  #lookChooser a:focus-visible { outline: 2px solid #7cc4ff; outline-offset: 2px; }
+  #lookChooser { position: absolute; top: 10px; left: 10px; z-index: 3; display: flex; gap: 2px; padding: 3px; border-radius: 9px;
+    background: rgba(8,13,22,.86); border: 1px solid rgba(255,255,255,.14); }
+  #lookChooser button { font: 600 12px/1 system-ui, sans-serif; color: #e8eef8; background: transparent; border: 0; padding: 8px 11px; border-radius: 6px; cursor: pointer; min-height: 32px; }
+  #lookChooser button[aria-pressed="true"] { background: #e8eef8; color: #0a0f18; cursor: default; }
+  #lookChooser button:focus-visible { outline: 2px solid #7cc4ff; outline-offset: 2px; }
+  @media (max-width: 720px) { #lookChooser { left: auto; right: 10px; top: 84px; flex-direction: column; } }
   .map-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--ff-mono); color: var(--text-dim); font-size: 14px; pointer-events: none; text-align: center; }
 
   /* Floating corners over the globe: the legend (bottom left), the weather QR (bottom right) and the map credits
@@ -1000,7 +1000,7 @@
       style = await fallbackStyle();
     }
     style.projection = { type: 'globe' };
-    window.CAP24_LOOK.prepareStyle(style);   // visual upgrade, only with ?look= in the address (assets/globe-look.js)
+    window.CAP24_LOOK.prepareStyle(style);   // how the Earth is drawn: satellite or dark (assets/globe-look.js)
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     map = new maplibregl.Map({
