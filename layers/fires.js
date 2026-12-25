@@ -31,14 +31,14 @@ function setupFires() {
   document.getElementById('listFilters').style.display = 'none';
   const legend = document.getElementById('legend');
   legend.setAttribute('aria-label', 'Show detections of one confidence class on the globe and in the list');
-  legend.replaceChildren(el('div', { class: 'hd' }, 'FIRMS DETECTION CONFIDENCE'));
+  legend.replaceChildren(el('div', { class: 'hd' }, 'FIRMS detection confidence'));
   for (const c of FIRE_CONF) {
     const btn = el('button', { type: 'button', class: 'row', 'data-conf': c.key, 'aria-pressed': 'false' });
     btn.append(el('span', { class: 'sw round', style: `background:${c.color}` }), document.createTextNode(c.label));
     btn.addEventListener('click', () => { fConf = fConf === c.key ? '' : c.key; renderFireList(); });
     legend.append(btn);
   }
-  legend.append(el('div', { class: 'hd', style: 'margin-top:6px' }, 'HEAT SOURCES SEEN FROM SPACE, NOT WARNINGS'));
+  legend.append(el('div', { class: 'hd', style: 'margin-top:6px' }, 'Heat sources seen from space, not warnings'));
   document.getElementById('aboutBody').replaceChildren(
     el('p', {}, 'Each dot is one detection by the VIIRS instrument (375 m resolution) on the NOAA-20 or NOAA-21 satellite in the last 24 hours, as published by NASA\'s Fire Information for Resource Management System (FIRMS). A detection means the satellite saw a pixel much hotter than its surroundings.'),
     el('p', {}, 'Not every detection is a wildfire. Agricultural burning, gas flares, volcanoes and hot industrial sites are also detected, and clouds or smoke can hide real fires. The colours are FIRMS\'s own confidence classes; the list is ordered by fire radiative power, a measure of the heat released, as FIRMS reports it. CAP24 adds no thresholds, ratings or forecasts.'),

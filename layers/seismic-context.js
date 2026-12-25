@@ -61,7 +61,7 @@ function hover(id, key) {
 function legend() {
   const { el } = ctx;
   const box = document.getElementById('legend');
-  box.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'MAPPED CONTEXT · NOT LIVE DATA'));
+  box.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'Mapped context · not live data'));
   for (const item of ITEMS) {
     const b = el('button', { type: 'button', class: 'row', 'data-ctx': item.key, 'aria-pressed': String(state[item.key]) });
     b.append(el('span', { class: 'sw', style: `background:${item.color};height:3px;border-radius:2px` }), document.createTextNode(item.label));

@@ -89,7 +89,7 @@
   nav.modes a:hover { background: rgba(255,255,255,0.06); }
   nav.modes a:active { background: rgba(255,255,255,0.12); }
   nav.modes a[aria-current="page"] { background: var(--neon); color: #04121a; font-weight: 600; }
-  .legend .lg-toggle { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: 600 12px/1 var(--ff-mono); letter-spacing: 0.06em; padding: 6px; margin: 0 0 4px; cursor: pointer; border-radius: 4px; min-height: 28px; }
+  .legend .lg-toggle { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: 600 13px/1 var(--ff-body); padding: 6px; margin: 0 0 4px; cursor: pointer; border-radius: 4px; min-height: 28px; }
   .legend .lg-toggle:hover { background: rgba(255,255,255,0.06); }
   .legend .lg-toggle:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px; }
   .legend.collapsed > :not(.lg-toggle) { display: none !important; }
@@ -109,7 +109,7 @@
   .qtime input[type=range] { width: 100%; accent-color: var(--neon); }
   .qtime-label { grid-column: 1 / -1; font-size: 13px; color: var(--text-dim); margin: 0; }
   .qtime-label b { color: var(--text); font-weight: 600; }
-  .legend .hd { font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--text-dim); margin: 0 0 4px 6px; }
+  .legend .hd { font-family: var(--ff-body); font-size: 12px; color: var(--text-dim); margin: 0 0 4px 6px; }
   .sw.round { border-radius: 50%; }
   .legend .srow { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; padding: 1px 6px; font-size: 13px; }
   .legend .srow b { font-family: var(--ff-mono); min-width: 2.2em; }
@@ -117,7 +117,7 @@
   .legend .ramp-l { display: flex; justify-content: space-between; margin: 0 6px; font-family: var(--ff-mono); font-size: 10px; color: var(--text-dim); }
   table.swx { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
   table.swx th, table.swx td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  table.swx th { font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.05em; color: var(--text-dim); font-weight: 400; }
+  table.swx th { font-family: var(--ff-body); font-size: 12px; color: var(--text-dim); font-weight: 400; }
   .quake-note { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border-hi); border-radius: 6px; font-size: 14px; color: var(--text); }
   .pager-chip { display: inline-block; font-family: var(--ff-mono); font-size: 12px; padding: 1px 7px; border-radius: 3px; margin-right: 6px; font-weight: 600; text-transform: uppercase; }
   dl.facts dd small { display: block; color: var(--text-dim); font-size: 12.5px; }
@@ -234,7 +234,7 @@
   .src-note { font-size: 12px; color: var(--text-dim); margin-top: 18px; }
   .links { display: grid; gap: 6px; margin-top: 16px; font-size: 14px; }
   .wx-now { margin-top: 22px; padding: 12px 14px; border: 1px dashed var(--border-hi); border-radius: 6px; background: rgba(255,255,255,0.02); font-size: 14px; }
-  .wx-now .hd { font-family: var(--ff-head); font-weight: 600; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin: 0 0 8px; }
+  .wx-now .hd { font-family: var(--ff-head); font-weight: 600; font-size: 15px; color: var(--text-dim); margin: 0 0 8px; }
   .wx-now dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 10px; }
   .wx-now dt { color: var(--text-dim); }
   .wx-now dd { margin: 0; }
@@ -270,7 +270,7 @@
     .wxqr strong { font-size: 15px; }
     .wxqr small { font-size: 11px; }
     .legend .row { font-size: 12px; padding: 1px 6px; margin: 1px 0; }
-    .legend .hd { font-size: 10px; }
+    .legend .hd { font-size: 11px; }
   }
 
   /* ---------- TV view (layout of demo v9: full screen, three columns, signed summary PROPOSED) ---------- */
@@ -2008,15 +2008,15 @@
     });
     const legend = document.getElementById('legend');
     legend.setAttribute('aria-label', 'Show one depth range on the globe and in the list');
-    legend.replaceChildren(el('div', { class: 'hd' }, 'COLOUR: DEPTH · SIZE: MAGNITUDE'));
+    legend.replaceChildren(el('div', { class: 'hd' }, 'Colour: depth · Size: magnitude'));
     for (const d of DEPTH) {
       const b = el('button', { type: 'button', class: 'row', 'data-depth': d.key, 'aria-pressed': 'false' });
       b.append(el('span', { class: 'sw round', style: `background:${d.color}` }), document.createTextNode(d.label));
       b.addEventListener('click', () => { fDepth = fDepth === d.key ? '' : d.key; renderQuakeList(); });
       legend.append(b);
     }
-    legend.append(el('div', { class: 'hd', style: 'margin-top:6px' }, 'WHITE HALO: PAST 24 HOURS'));
-    legend.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'SOURCES'));
+    legend.append(el('div', { class: 'hd', style: 'margin-top:6px' }, 'White halo: past 24 hours'));
+    legend.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'Sources'));
     for (const [k, src] of Object.entries(QUAKE_SRC)) {
       const b = el('button', { type: 'button', class: 'row', 'data-qsrc': k, 'aria-pressed': 'true' });
       b.append(el('span', { class: 'sw round', style: k === 'usgs' ? 'background:#cfd8e3' : 'background:transparent;border:2px solid #cfd8e3;box-sizing:border-box' }), document.createTextNode(`${src.name} · ${src.mark}`));
@@ -2337,21 +2337,21 @@
     sel.addEventListener('change', () => { outRange = sel.value; closePanel(); document.getElementById('liveText').textContent = 'Loading internet outages…'; refreshOutages(); });
     const legend = document.getElementById('legend');
     legend.setAttribute('aria-label', 'Choose which layers the globe and the list show');
-    legend.replaceChildren(el('div', { class: 'hd' }, 'INTERNET OUTAGES'));
+    legend.replaceChildren(el('div', { class: 'hd' }, 'Internet outages'));
     for (const [k, s] of Object.entries(OUT_STATE)) {
       const b = el('button', { type: 'button', class: 'row', 'data-state': k, 'aria-pressed': 'true' });
       b.append(el('span', { class: 'sw', style: `background:${s.color}` }), document.createTextNode(s.label));
       b.addEventListener('click', () => { outShow[k] = !outShow[k]; renderOutageList(); });
       legend.append(b);
     }
-    legend.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'DDOS TARGETS · STOPPED BY CLOUDFLARE'));
+    legend.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'DDoS targets · stopped by Cloudflare'));
     for (const [k, d] of Object.entries(DDOS_KIND)) {
       const b = el('button', { type: 'button', class: 'row', 'data-ddos': k, 'aria-pressed': String(k === ddosKind) });
       b.append(el('span', { class: 'sw', style: `background:${DDOS_COLOR}` }), document.createTextNode(d.label));
       b.addEventListener('click', () => { ddosKind = ddosKind === k ? '' : k; if (selectedKey && selectedKey.startsWith('ddos-')) closePanel(); renderOutageList(); });
       legend.append(b);
     }
-    legend.append(el('div', { class: 'hd', style: 'margin-top:4px' }, 'DARKER = LARGER SHARE (LOG SCALE)'));
+    legend.append(el('div', { class: 'hd', style: 'margin-top:4px' }, 'Darker = larger share (log scale)'));
     document.getElementById('aboutBody').replaceChildren(
       el('p', {}, 'CAP24 relays official alerts to TV, IPTV and phone screens, and much of that path runs over the internet. This page shows where the internet is disrupted, as measured by others.'),
       el('p', {}, 'Two independent sources are shown, each item labelled with its own. Cloudflare Radar publishes outages its staff have reviewed, seen in Cloudflare\'s own traffic. IODA, run by Georgia Tech\'s Internet Intelligence Lab, detects outages automatically; this page counts only its two direct connectivity signals, internet routing (BGP) and active probing. A detection that starts in the same minute in 20 or more countries is left out as a gap in IODA\'s measurement, and the count is shown above the globe. An outage seen by both sources appears twice, once from each.'),
@@ -2671,14 +2671,14 @@
     document.getElementById('listFilters').style.display = 'none';
     const legend = document.getElementById('legend');
     legend.setAttribute('aria-label', 'Show one range of readings on the globe and in the list');
-    legend.replaceChildren(el('div', { class: 'hd' }, 'PM2.5, µg/m³ · WHO 24-HOUR GUIDELINE: 15'));
+    legend.replaceChildren(el('div', { class: 'hd' }, 'PM2.5, µg/m³ · WHO 24-hour guideline: 15'));
     for (const b of AIR_BANDS) {
       const btn = el('button', { type: 'button', class: 'row', 'data-band': b.key, 'aria-pressed': 'false' });
       btn.append(el('span', { class: 'sw round', style: `background:${b.color}` }), document.createTextNode(b.label));
       btn.addEventListener('click', () => { fAirBand = fAirBand === b.key ? '' : b.key; renderAirList(); });
       legend.append(btn);
     }
-    legend.append(el('div', { class: 'hd', style: 'margin-top:6px' }, 'A REFERENCE, NOT A WARNING LEVEL'));
+    legend.append(el('div', { class: 'hd', style: 'margin-top:6px' }, 'A reference, not a warning level'));
     document.getElementById('aboutBody').replaceChildren(
       el('p', {}, 'Each dot is the latest PM2.5 reading (fine particles, in micrograms per cubic metre) from one station that reported in the last three hours. OpenAQ, an open-data non-profit, brings together readings from government monitoring networks and from low-cost sensors; each station\'s panel says which kind it is, who provides the data and under which licence.'),
       el('p', {}, 'The colours compare each reading with the World Health Organization\'s 2021 guideline for 24-hour average PM2.5 (15 µg/m³) and its interim targets of 37.5 and 75 µg/m³. Most readings are hourly, so a single reading above 15 does not mean the daily guideline was exceeded. This is a reference for orientation, not a warning level: air quality alerts are for authorities to issue, and where they do so in CAP, they appear on the CAP alerts globe.'),
@@ -2956,14 +2956,14 @@
   function paintSpaceLegend() {
     const legend = document.getElementById('legend');
     legend.setAttribute('aria-label', 'NOAA space weather scales now, and the aurora forecast colours');
-    legend.replaceChildren(el('div', { class: 'hd' }, 'NOAA SCALES · NOW'));
+    legend.replaceChildren(el('div', { class: 'hd' }, 'NOAA scales · now'));
     const now = swScales && swScales['0'];
     for (const k of ['R', 'S', 'G']) {
       const r = el('div', { class: 'srow' });
       r.append(el('b', {}, now && now[k] && now[k].Scale != null ? `${k}${now[k].Scale}` : `${k}–`), document.createTextNode(`${SW_SCALE_NAME[k]}${now && now[k] && now[k].Text ? ': ' + now[k].Text : ''}`));
       legend.append(r);
     }
-    legend.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'AURORA CHANCE · NOAA OVATION'));
+    legend.append(el('div', { class: 'hd', style: 'margin-top:8px' }, 'Aurora chance · NOAA OVATION'));
     legend.append(el('div', { class: 'ramp', 'aria-hidden': 'true' }));
     const l = el('div', { class: 'ramp-l', 'aria-hidden': 'true' }); l.append(el('span', {}, '1%'), el('span', {}, '50%'), el('span', {}, '90%+')); legend.append(l);
   }

@@ -30,13 +30,13 @@ function setupCyclones() {
   const line = style => el('span', { style: `display:inline-block;width:22px;height:0;border-top:${style};flex:none;align-self:center` });
   const box = style => el('span', { style: `display:inline-block;width:22px;height:12px;border-radius:2px;flex:none;align-self:center;${style}` });
   legend.replaceChildren(
-    el('div', { class: 'hd' }, 'TROPICAL CYCLONES · GDACS'),
+    el('div', { class: 'hd' }, 'Tropical cyclones · GDACS'),
     row(el('span', { class: 'sw round', style: `background:${TINT};border:2px solid #fff` }), 'Storm, latest reported position'),
     row(line('2px solid #fff'), 'Track so far'),
     row(line('2px dashed #fff'), 'Forecast track'),
     row(box('background:rgba(255,255,255,.14);border:1px dashed rgba(255,255,255,.7)'), 'Forecast uncertainty'),
     row(box(`background:${TINT};opacity:.5`), 'Wind above 60, 90, 120 km/h (calculated)'),
-    el('div', { class: 'hd', style: 'margin-top:6px' }, 'AUTOMATIC DATA, NOT WARNINGS')
+    el('div', { class: 'hd', style: 'margin-top:6px' }, 'Automatic data, not warnings')
   );
   document.getElementById('aboutBody').replaceChildren(
     el('p', {}, 'Each storm is drawn from the data of GDACS, the Global Disaster Alert and Coordination System run by the United Nations and the European Commission. GDACS takes the positions and forecasts issued by the tropical cyclone forecasting centres (for example the Joint Typhoon Warning Center, or a regional specialised centre) and the centre is named on every storm.'),
