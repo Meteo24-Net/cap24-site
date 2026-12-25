@@ -8,7 +8,9 @@
 //     These three satellites see the Americas, the Pacific, East Asia and Australia.
 //     Europe, Africa and West Asia are NOT covered: they belong to Meteosat (EUMETSAT), which GIBS does not carry.
 //   Daily picture in natural colour, whole world, one per day, daytime pass: VIIRS on NOAA-20.
-// Nothing is stored or changed by CAP24; the tiles are shown as NASA serves them, at reduced opacity for infrared.
+// Nothing is stored by CAP24. The daily picture is shown as NASA serves it. The infrared picture is shown in grey and
+// partly see-through: NASA colours the coldest cloud tops red, yellow and green, and on this page those colours
+// must not be mistaken for alert levels (demo rules 7a).
 
 const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';
 const IR = [   // drawn in this order; where two discs overlap the later one is on top
@@ -56,7 +58,7 @@ function ensure() {
     const id = 'clouds-ir-' + key;
     if (map.getSource(id)) continue;
     map.addSource(id, { type: 'raster', tiles: tilesIr(layer, t), tileSize: 256, maxzoom: 6, attribution: 'Infrared: NASA GIBS, NOAA GOES, JMA Himawari' });
-    map.addLayer({ id, type: 'raster', source: id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.7, 'raster-fade-duration': 0 } }, below());
+    map.addLayer({ id, type: 'raster', source: id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.75, 'raster-saturation': -1, 'raster-fade-duration': 0 } }, below());
   }
 }
 
@@ -78,7 +80,7 @@ function paint() {
   label.replaceChildren();
   if (mode === 'ir') {
     label.append(document.createTextNode('Infrared picture of '), ctx.el('b', {}, ctx.fmtTime(t)), document.createTextNode(step ? '' : ' (newest)'));
-    note.textContent = 'Seen by GOES and Himawari: the Americas, the Pacific, East Asia and Australia. Europe, Africa and West Asia are not covered here; use the daily picture there.';
+    note.textContent = 'Seen by GOES and Himawari: the Americas, the Pacific, East Asia and Australia. Europe, Africa and West Asia are not covered here; use the daily picture there. Shown in grey, so its colours are not mistaken for alert levels: brighter means colder, higher cloud.';
     range.setAttribute('aria-valuetext', ctx.fmtTime(t));
   } else {
     const day = new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -116,7 +118,7 @@ function credits() {
   const p = el('p', { id: 'cloudNote', class: dn.className });
   p.append(el('strong', {}, 'Cloud pictures.'), document.createTextNode(' We acknowledge the use of imagery provided by services from '),
     el('a', { href: 'https://www.earthdata.nasa.gov/gibs', rel: 'noopener' }, 'NASA\'s Global Imagery Browse Services (GIBS)'),
-    document.createTextNode(', part of NASA\'s Earth Science Data and Information System (ESDIS). Infrared pictures come from the GOES satellites (NOAA) and Himawari (Japan Meteorological Agency); the daily picture comes from the VIIRS instrument on NOAA-20. They are observed pictures, shown as published with the time of each picture. They are not CAP, not a forecast and not a warning. The infrared pictures do not cover Europe, Africa and West Asia.'));
+    document.createTextNode(', part of NASA\'s Earth Science Data and Information System (ESDIS). Infrared pictures come from the GOES satellites (NOAA) and Himawari (Japan Meteorological Agency); the daily picture comes from the VIIRS instrument on NOAA-20. They are observed pictures, shown with the time of each picture; the infrared picture is drawn in grey here, so that its colours are not mistaken for alert levels. They are not CAP, not a forecast and not a warning. The infrared pictures do not cover Europe, Africa and West Asia.'));
   dn.after(p);
 }
 
