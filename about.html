@@ -64,8 +64,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans:wght@400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  /* Colours, type and header copied from index.html: change them there first, then here. */
+/* Hallmark · shape: Conversational FAQ · genre: editorial · theme: brand · redesign: full · copy: verbatim
+ * paper: oklch(14.6% 0.014 262) · accent: oklch(84.4% 0.146 208) · display: Barlow Condensed · body: Barlow · hero: Banner · nav: kept · footer: kept · signature: the feed-to-screen-to-phone drawing, made from the page's own facts
+ * axes: dark/condensed-sans/cyan · posture: Banner · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, a reference page of question heads; each answer now takes its own composition instead of one column */
+/* Hallmark · waive 49b · the email link hello [at] greenmediafoundation [dot] org takes two lines on a 320px phone · the project can be reached by email only if the address is shown whole */
+/* Hallmark · answered F1 · the copy is the reference text that llms.txt repeats character for character */
+/* Hallmark · answered F20 · the last row is the date line, alone on purpose */
+/* Colours, type and header come from index.html: change them there first, then here. */
   :root {
+    /* CAP24 brand, as on every page */
     --bg-base: #070a10;
     --bg-panel: rgba(8,12,20,0.97);
     --border: rgba(255,255,255,0.08);
@@ -76,16 +84,44 @@
     --ff-body: 'Barlow', 'Noto Sans', 'Noto Sans Georgian', system-ui, sans-serif;
     --ff-head: 'Barlow Condensed', 'Noto Sans', 'Noto Sans Georgian', system-ui, sans-serif;
     --ff-mono: 'Share Tech Mono', monospace;
+    /* Added for this page */
+    --text-strong: #f6f9ff;
+    --text-body: #c9d2e4;
+    --bg-band: #0b1019;
+    --neon-ink: #04121a;
+    --hover-wash: rgba(255,255,255,0.06);
+    --press-wash: rgba(255,255,255,0.12);
+    --amber: #ffc400;
+    --amber-rule: rgba(255,196,0,0.45);
+    --banner-bg: #1a1205;
+    --banner-rule: #5a4410;
+    --banner-text: #ffe3a1;
+    --heart: #ff5c7a;
+    --container: 1440px;
+    --gutter: 24px;
+    --gap-columns: 32px;
+    --section-gap: clamp(72px, 9vw, 136px);
+    --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+    --text-section: clamp(2rem, 2.5vw + 1rem, 3.25rem);
+    --text-title: clamp(1.3125rem, 0.75vw + 0.875rem, 1.625rem);
+    --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+    --text-md: 1.0625rem;
+    --text-sm: 0.875rem;
+    --edge: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
   }
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { overflow-x: clip; }
   html, body { margin: 0; background: var(--bg-base); color: var(--text); font-family: var(--ff-body); font-size: 16px; line-height: 1.45; }
-  a { color: var(--neon); }
+  a { color: var(--neon); text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+  a:hover { color: var(--text-strong); }
+  a:active { color: var(--text-dim); }
   a:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
 
-  .demo-banner { position: sticky; top: 0; z-index: 50; background: #1a1205; border-bottom: 1px solid #5a4410; color: #ffe3a1; font-size: 14px; padding: 8px 16px; text-align: center; }
-  .demo-banner strong { color: #fff; font-weight: 600; }
+  /* Shared chrome: banner, header, menu. Same as the other pages; only the side padding follows the page's container. */
+  .demo-banner { position: sticky; top: 0; z-index: 50; background: var(--banner-bg); border-bottom: 1px solid var(--banner-rule); color: var(--banner-text); font-size: 14px; padding: 8px 16px; text-align: center; }
+  .demo-banner strong { color: var(--text-strong); font-weight: 600; }
 
-  header.site { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+  header.site { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 16px; padding: 14px var(--edge); border-bottom: 1px solid var(--border); }
   .brand { display: flex; align-items: baseline; gap: 12px; }
   .brand a { color: inherit; text-decoration: none; }
   .brand .word { font-family: var(--ff-head); font-weight: 700; font-size: 28px; letter-spacing: 0.04em; }
@@ -94,32 +130,112 @@
   .by { font-size: 13px; color: var(--text-dim); text-align: right; }
   nav.modes { display: flex; flex-wrap: wrap; gap: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; padding: 3px; }
   nav.modes a { color: var(--text); text-decoration: none; font-size: 14px; padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
-  nav.modes a:hover { background: rgba(255,255,255,0.06); }
-  nav.modes a[aria-current="page"] { background: var(--neon); color: #04121a; font-weight: 600; }
+  nav.modes a:hover { background: var(--hover-wash); }
+  nav.modes a:active { background: var(--press-wash); }
+  nav.modes a[aria-current="page"] { background: var(--neon); color: var(--neon-ink); font-weight: 600; }
 
-  main { max-width: 780px; padding: 28px 24px 40px; }
-  h1 { font-family: var(--ff-head); font-weight: 600; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; margin: 0 0 14px; }
-  h2 { font-family: var(--ff-head); font-weight: 600; font-size: 24px; line-height: 1.15; margin: 34px 0 8px; }
-  p, li { font-size: 16.5px; line-height: 1.55; }
-  p { margin: 0 0 12px; }
-  ul { margin: 0 0 12px; padding-left: 22px; }
-  li { margin: 0 0 6px; }
-  .lead { font-size: 18.5px; color: var(--text); }
-  .status { border: 1px solid var(--border-hi); border-left: 3px solid #ffc400; border-radius: 6px; padding: 12px 14px; margin: 18px 0 0; background: var(--bg-panel); }
-  .status p:last-child { margin: 0; }
-  .updated { font-family: var(--ff-mono); font-size: 12.5px; color: var(--text-dim); margin-top: 30px; }
+  /* The page */
+  main { display: block; }
+  .wrap { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+  .cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: 32px; }
+  section { padding-block: calc(var(--section-gap) / 2); }
+  h1, h2 { margin: 0; font-family: var(--ff-head); font-weight: 600; line-height: 1.02; overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--text); }
+  h1 { font-size: var(--text-display); }
+  h2 { font-size: var(--text-section); max-width: 18ch; }
+  p, li { font-size: var(--text-md); line-height: 1.6; color: var(--text-body); text-wrap: pretty; }
+  p { margin: 0 0 16px; max-width: 62ch; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text); font-weight: 600; }
+  ul { margin: 0; padding: 0; list-style: none; }
 
-  footer { border-top: 1px solid var(--border); padding: 20px 24px 40px; font-size: 13px; color: var(--text-dim); display: grid; gap: 8px; max-width: 1100px; }
-  footer p { margin: 0; font-size: 13px; line-height: 1.45; }
+  /* 1. Opening: the name and the definition, with the status beside them */
+  .open { padding-block: clamp(48px, 7vw, 96px) calc(var(--section-gap) / 2); }
+  .open h1 { grid-column: 1 / span 7; align-self: end; }
+  .open .lead { grid-column: 1 / span 7; font-size: var(--text-lead); line-height: 1.45; color: var(--text); max-width: 56ch; margin: 0; }
+  .status { grid-column: 9 / span 4; grid-row: 1 / span 2; align-self: end; border: 1px solid var(--amber-rule); border-radius: 6px; padding: 24px; background: var(--bg-panel); }
+  .status p { font-size: var(--text-md); color: var(--text); margin: 0; }
+  .status strong { display: block; font-family: var(--ff-head); font-size: var(--text-title); line-height: 1.15; color: var(--amber); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+
+  /* 2. The problem: the question on the left, the answer on the right */
+  .problem h2 { grid-column: 1 / span 5; }
+  .problem .body { grid-column: 7 / span 6; }
+  .problem .body p + p { font-size: clamp(1.375rem, 1.1vw + 1rem, 2rem); line-height: 1.3; color: var(--text); margin-top: 32px; max-width: 34ch; }
+
+  /* 3. What it is not: four across */
+  .isnot h2 { grid-column: 1 / -1; margin-bottom: 16px; }
+  .isnot ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--gap-columns); }
+  .isnot li { border-top: 1px solid var(--border-hi); padding-top: 20px; }
+  .isnot li strong { display: block; font-family: var(--ff-head); font-size: var(--text-title); line-height: 1.15; margin-bottom: 12px; }
+
+  /* 4. How it works: the text beside a drawing of the three screens */
+  .how .text { grid-column: 1 / span 6; align-self: center; }
+  .how h2 { margin-bottom: 24px; }
+  .path { grid-column: 7 / span 6; align-self: center; margin: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7.1fr) minmax(0, 2.1fr); align-items: start; column-gap: 24px; }
+  .path .unit { display: grid; gap: 12px; justify-items: start; }
+  .path .frame { width: 100%; border: 1px solid var(--border-hi); background: var(--bg-panel); position: relative; }
+  .path .feed { aspect-ratio: 3 / 4; border-radius: 4px; }
+  .path .tv { aspect-ratio: 16 / 9; border-radius: 6px; }
+  .path .phone { aspect-ratio: 9 / 17; border-radius: 12px; }
+  .path .lines { position: absolute; inset: 18% 16% auto 16%; height: 34%; background: repeating-linear-gradient(to bottom, var(--border-hi) 0 2px, transparent 2px 9px); }
+  .path .tv .lines { inset: 22% 34% auto 10%; height: 40%; }
+  .path .qr { position: absolute; right: 8%; bottom: 12%; width: 16%; aspect-ratio: 1; border: 1px solid var(--neon); background: conic-gradient(var(--neon) 0 25%, transparent 0 50%, var(--neon) 0 75%, transparent 0) 0 0 / 50% 50%; }
+  .path .name { font-size: var(--text-sm); color: var(--text-dim); line-height: 1.3; }
+
+  /* 5. The rules: five rows */
+  .rules h2 { grid-column: 1 / -1; margin-bottom: 16px; }
+  .rules ul { grid-column: 1 / -1; }
+  .rules li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: 8px; align-items: baseline; border-top: 1px solid var(--border-hi); padding-block: 24px; }
+  .rules li:last-child { border-bottom: 1px solid var(--border-hi); }
+  .rules li strong { grid-column: 1 / span 5; font-family: var(--ff-head); font-size: var(--text-title); line-height: 1.15; }
+  .rules li span { grid-column: 7 / span 6; max-width: 58ch; }
+
+  /* 6. What the website shows: a band */
+  .shows { background: var(--bg-band); border-block: 1px solid var(--border); padding-block: calc(var(--section-gap) * 0.75); margin-block: calc(var(--section-gap) / 2); }
+  .shows h2 { grid-column: 1 / span 4; }
+  .shows p { margin: 0; }
+  .shows p:nth-of-type(1) { grid-column: 5 / span 4; }
+  .shows p:nth-of-type(2) { grid-column: 9 / span 4; }
+
+  /* 7. Who develops it: the organisations first, the disclosures beside them */
+  .who h2 { grid-column: 1 / -1; margin-bottom: 16px; }
+  .who p { margin: 0; border-top: 1px solid var(--border-hi); padding-top: 20px; }
+  .who p:nth-of-type(1) { grid-column: 1 / span 6; font-size: var(--text-lead); line-height: 1.45; color: var(--text); max-width: none; }
+  .who p:nth-of-type(2) { grid-column: 7 / span 3; }
+  .who p:nth-of-type(3) { grid-column: 10 / span 3; }
+
+  /* 8. The close: what is open, and how to write */
+  .close { padding-bottom: clamp(56px, 7vw, 96px); }
+  .close .half { grid-column: span 6; border-top: 1px solid var(--border-hi); padding-top: 24px; }
+  .close h2 { margin-bottom: 20px; }
+  .close p { font-size: var(--text-lead); line-height: 1.45; color: var(--text); max-width: 46ch; }
+  .updated { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--text-dim); margin-top: 24px; }
+
+  footer { border-top: 1px solid var(--border); padding: 20px var(--edge) 40px; font-size: 13px; color: var(--text-dim); display: grid; gap: 8px; }
+  footer p { margin: 0; font-size: 13px; line-height: 1.45; max-width: none; color: var(--text-dim); }
+  footer strong { color: inherit; }
   footer .signoff { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); text-align: center; letter-spacing: 0.02em; }
   footer .signoff a { color: inherit; }
-  footer .signoff .heart { color: #ff5c7a; }
+  footer .signoff .heart { color: var(--heart); }
   footer .contact-line { text-align: center; margin-top: 10px; }
   footer .contact-line a { color: inherit; text-decoration: underline; }
+
+  @media (max-width: 60rem) {
+    .open h1, .open .lead, .status, .problem h2, .problem .body, .how .text, .path, .shows h2, .shows p:nth-of-type(1), .shows p:nth-of-type(2), .who p:nth-of-type(1), .who p:nth-of-type(2), .who p:nth-of-type(3), .close .half { grid-column: 1 / -1; }
+    .status { grid-row: auto; }
+    .isnot ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rules li strong, .rules li span { grid-column: 1 / -1; }
+    .path { max-width: 520px; }
+  }
   @media (max-width: 720px) {
-    header.site { padding: 12px 16px; }
+    :root { --gutter: 16px; --gap-columns: 16px; }
+    header.site { padding-block: 12px; }
     .by { display: none; }
-    main { padding: 22px 16px 32px; }
+  }
+  @media (max-width: 40rem) {
+    .isnot ul { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 </style>
 </head>
@@ -151,55 +267,98 @@
 </header>
 
 <main>
-  <h1>About CAP24</h1>
+  <section class="open">
+    <div class="wrap cols">
+      <h1>About CAP24</h1>
 
-  <p class="lead">CAP24 is a relay that shows official public-safety alerts on TV, IPTV and phone screens. It takes alerts that national authorities already publish in the Common Alerting Protocol (OASIS CAP 1.2, also ITU-T X.1303) and displays them word for word, as a full-screen overlay on a television channel and as a page on the viewer's phone.</p>
+      <p class="lead">CAP24 is a relay that shows official public-safety alerts on TV, IPTV and phone screens. It takes alerts that national authorities already publish in the Common Alerting Protocol (OASIS CAP 1.2, also ITU-T X.1303) and displays them word for word, as a full-screen overlay on a television channel and as a page on the viewer's phone.</p>
 
-  <div class="status">
-    <p><strong>Status, December 2026.</strong> CAP24 is in development. This website is a demonstration. CAP24 is not in broadcast use in any country, and no national authority has yet approved it for use on air.</p>
-  </div>
+      <div class="status">
+        <p><strong>Status, December 2026.</strong> CAP24 is in development. This website is a demonstration. CAP24 is not in broadcast use in any country, and no national authority has yet approved it for use on air.</p>
+      </div>
+    </div>
+  </section>
 
-  <h2>What problem does CAP24 address?</h2>
-  <p>Many alerting authorities publish their warnings in CAP, a standard format that any system can read. Most of the work on delivering those warnings to the public has gone into mobile phones, through cell broadcast and SMS. Television, IPTV and streaming services often have no standard way to carry the same official alert, so a viewer watching a screen may not see it.</p>
-  <p>CAP24 is a proposal for filling that gap: a way for a broadcaster to show the official alert, unchanged, on the screen people are already watching.</p>
+  <section class="problem">
+    <div class="wrap cols">
+      <h2>What problem does CAP24 address?</h2>
+      <div class="body">
+        <p>Many alerting authorities publish their warnings in CAP, a standard format that any system can read. Most of the work on delivering those warnings to the public has gone into mobile phones, through cell broadcast and SMS. Television, IPTV and streaming services often have no standard way to carry the same official alert, so a viewer watching a screen may not see it.</p>
+        <p>CAP24 is a proposal for filling that gap: a way for a broadcaster to show the official alert, unchanged, on the screen people are already watching.</p>
+      </div>
+    </div>
+  </section>
 
-  <h2>What CAP24 is not</h2>
-  <ul>
-    <li><strong>Not a warning service.</strong> CAP24 does not issue, write or decide alerts. Only the responsible authorities do that.</li>
-    <li><strong>Not an official source.</strong> In an emergency, follow your national or local warning authority.</li>
-    <li><strong>Not a TV channel.</strong> It is an overlay that a channel or operator adds to its own output.</li>
-    <li><strong>Not a parallel warning system.</strong> It is designed to work as an integration with each country's national warning system, and only with that country's approval.</li>
-  </ul>
+  <section class="isnot">
+    <div class="wrap cols">
+      <h2>What CAP24 is not</h2>
+      <ul role="list">
+        <li><strong>Not a warning service.</strong> CAP24 does not issue, write or decide alerts. Only the responsible authorities do that.</li>
+        <li><strong>Not an official source.</strong> In an emergency, follow your national or local warning authority.</li>
+        <li><strong>Not a TV channel.</strong> It is an overlay that a channel or operator adds to its own output.</li>
+        <li><strong>Not a parallel warning system.</strong> It is designed to work as an integration with each country's national warning system, and only with that country's approval.</li>
+      </ul>
+    </div>
+  </section>
 
-  <h2>How does it work?</h2>
-  <p>CAP24 reads an alert from the authority's official CAP feed. While the alert is in force, an overlay covers the whole television screen and shows the alert text as the authority wrote it, with the authority's name. A QR code on the screen opens the same alert on a phone, where the viewer can read it in full.</p>
-  <p>The demonstration also shows two proposals that are not finished: a signed summary for deaf viewers, where the sign-language clips are placeholders until they are recorded and approved, and a way to show an official alert as a social media post that leads to the full alert.</p>
+  <section class="how">
+    <div class="wrap cols">
+      <div class="text">
+        <h2>How does it work?</h2>
+        <p>CAP24 reads an alert from the authority's official CAP feed. While the alert is in force, an overlay covers the whole television screen and shows the alert text as the authority wrote it, with the authority's name. A QR code on the screen opens the same alert on a phone, where the viewer can read it in full.</p>
+        <p>The demonstration also shows two proposals that are not finished: a signed summary for deaf viewers, where the sign-language clips are placeholders until they are recorded and approved, and a way to show an official alert as a social media post that leads to the full alert.</p>
+      </div>
+      <figure class="path" role="img" aria-label="Drawing of the path described in the text: the official CAP feed, the television screen with a QR code, and the phone.">
+        <div class="unit"><div class="frame feed"><div class="lines"></div></div><div class="name">Official CAP feed</div></div>
+        <div class="unit"><div class="frame tv"><div class="lines"></div><div class="qr"></div></div><div class="name">Television screen, with a QR code</div></div>
+        <div class="unit"><div class="frame phone"><div class="lines"></div></div><div class="name">Phone</div></div>
+      </figure>
+    </div>
+  </section>
 
-  <h2>What rules does CAP24 follow?</h2>
-  <ul>
-    <li><strong>Public safety comes first.</strong> Every design decision yields to it.</li>
-    <li><strong>Alerts are relayed verbatim.</strong> The text is never shortened, rewritten or reinterpreted.</li>
-    <li><strong>No AI in the alert content.</strong> AI never creates, classifies, translates or changes alert content.</li>
-    <li><strong>No translation by CAP24.</strong> Languages are shown as the authority published them. Any further localisation belongs to the broadcaster, under local legal review.</li>
-    <li><strong>Authority approval in each country</strong> before any use on air.</li>
-  </ul>
+  <section class="rules">
+    <div class="wrap cols">
+      <h2>What rules does CAP24 follow?</h2>
+      <ul role="list">
+        <li><strong>Public safety comes first.</strong> <span>Every design decision yields to it.</span></li>
+        <li><strong>Alerts are relayed verbatim.</strong> <span>The text is never shortened, rewritten or reinterpreted.</span></li>
+        <li><strong>No AI in the alert content.</strong> <span>AI never creates, classifies, translates or changes alert content.</span></li>
+        <li><strong>No translation by CAP24.</strong> <span>Languages are shown as the authority published them. Any further localisation belongs to the broadcaster, under local legal review.</span></li>
+        <li><strong>Authority approval in each country</strong> <span>before any use on air.</span></li>
+      </ul>
+    </div>
+  </section>
 
-  <h2>What does this website show?</h2>
-  <p>The <a href="/">globe</a> shows alerts that official alerting authorities are publishing now, taken from the public feed of <a href="https://alert-hub.org" rel="noopener">Alert-Hub.org</a>. Only sources marked official in the Alert-Hub source catalogue are shown. Alerts may be delayed or incomplete. The <a href="/tv">TV + phone</a> and <a href="/social">Social + phone</a> pages show how one of those alerts would look on each screen.</p>
-  <p>The other views (earthquakes, fires, air quality, space weather, internet outages) show public measurement data from the sources named on each page. They are context, not CAP alerts and not warnings.</p>
+  <section class="shows">
+    <div class="wrap cols">
+      <h2>What does this website show?</h2>
+      <p>The <a href="/">globe</a> shows alerts that official alerting authorities are publishing now, taken from the public feed of <a href="https://alert-hub.org" rel="noopener">Alert-Hub.org</a>. Only sources marked official in the Alert-Hub source catalogue are shown. Alerts may be delayed or incomplete. The <a href="/tv">TV + phone</a> and <a href="/social">Social + phone</a> pages show how one of those alerts would look on each screen.</p>
+      <p>The other views (earthquakes, fires, air quality, space weather, internet outages) show public measurement data from the sources named on each page. They are context, not CAP alerts and not warnings.</p>
+    </div>
+  </section>
 
-  <h2>Who develops CAP24?</h2>
-  <p>CAP24 is developed by MTÜ Green Media Foundation, a non-profit organisation registered in Estonia (registry code 80661721), with Smartnet (Georgia) as technology provider and Infozavri Group LLC (Georgia) as delivery partner. The three organisations work under a signed cooperation agreement.</p>
-  <p>Teimuraz Tsagareishvili founded both Green Media Foundation and Smartnet. Infozavri is independently owned.</p>
-  <p>Smartnet also operates Meteo24, an automated 24-hour weather channel on air in Georgia. Meteo24 does not carry CAP alerts.</p>
+  <section class="who">
+    <div class="wrap cols">
+      <h2>Who develops CAP24?</h2>
+      <p>CAP24 is developed by MTÜ Green Media Foundation, a non-profit organisation registered in Estonia (registry code 80661721), with Smartnet (Georgia) as technology provider and Infozavri Group LLC (Georgia) as delivery partner. The three organisations work under a signed cooperation agreement.</p>
+      <p>Teimuraz Tsagareishvili founded both Green Media Foundation and Smartnet. Infozavri is independently owned.</p>
+      <p>Smartnet also operates Meteo24, an automated 24-hour weather channel on air in Georgia. Meteo24 does not carry CAP alerts.</p>
+    </div>
+  </section>
 
-  <h2>What is open?</h2>
-  <p>Green Media Foundation intends to share the visual layer of CAP24 (the overlay layout and the visual language for alerts) openly with the CAP community, accessibility groups and manufacturers. The relay infrastructure, the authority panel and the QR-to-phone bridge belong to Smartnet.</p>
-
-  <h2>Contact</h2>
-  <p>Alerting authorities, broadcasters and accessibility organisations can reach the project by email at <a class="js-mail">hello [at] greenmediafoundation [dot] org</a>, or through <a href="https://greenmediafoundation.org" rel="noopener">greenmediafoundation.org</a>.</p>
-
-  <p class="updated">Last updated: 5 December 2026</p>
+  <section class="close">
+    <div class="wrap cols">
+      <div class="half">
+        <h2>What is open?</h2>
+        <p>Green Media Foundation intends to share the visual layer of CAP24 (the overlay layout and the visual language for alerts) openly with the CAP community, accessibility groups and manufacturers. The relay infrastructure, the authority panel and the QR-to-phone bridge belong to Smartnet.</p>
+      </div>
+      <div class="half">
+        <h2>Contact</h2>
+        <p>Alerting authorities, broadcasters and accessibility organisations can reach the project by email at <a class="js-mail">hello [at] greenmediafoundation [dot] org</a>, or through <a href="https://greenmediafoundation.org" rel="noopener">greenmediafoundation.org</a>.</p>
+      </div>
+      <p class="updated">Last updated: 5 December 2026</p>
+    </div>
+  </section>
 </main>
 
 <footer>
