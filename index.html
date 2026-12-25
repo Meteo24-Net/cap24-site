@@ -67,6 +67,8 @@
     --ff-mono: 'Share Tech Mono', monospace;
   }
   * { box-sizing: border-box; }
+  /* Design polish (GMF-WEB-DESIGN-001): no sideways scroll, pressed and disabled states, balanced headings. The alert display itself is not touched. */
+  html, body { overflow-x: clip; }
   html, body { margin: 0; background: var(--bg-base); color: var(--text); font-family: var(--ff-body); font-size: 16px; line-height: 1.45; }
   a { color: var(--neon); }
   a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
@@ -74,7 +76,7 @@
 
   /* Demonstration banner: always visible */
   .demo-banner { position: sticky; top: 0; z-index: 50; background: #1a1205; border-bottom: 1px solid #5a4410; color: #ffe3a1; font-size: 14px; padding: 8px 16px; text-align: center; }
-  .demo-banner strong { color: #fff; font-weight: 600; }
+  .demo-banner strong { color: #f6f9ff; font-weight: 600; }
 
   header.site { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); }
   .brand { display: flex; align-items: baseline; gap: 12px; }
@@ -85,6 +87,7 @@
   nav.modes { display: flex; gap: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
   nav.modes a { color: var(--text); text-decoration: none; font-size: 14px; padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
   nav.modes a:hover { background: rgba(255,255,255,0.06); }
+  nav.modes a:active { background: rgba(255,255,255,0.12); }
   nav.modes a[aria-current="page"] { background: var(--neon); color: #04121a; font-weight: 600; }
   .legend .lg-toggle { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: 600 12px/1 var(--ff-mono); letter-spacing: 0.06em; padding: 6px; margin: 0 0 4px; cursor: pointer; border-radius: 4px; min-height: 28px; }
   .legend .lg-toggle:hover { background: rgba(255,255,255,0.06); }
@@ -101,7 +104,8 @@
   .qtime { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
   .qtime button { font: inherit; font-weight: 600; font-size: 13px; line-height: 1; color: var(--text); background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 6px; padding: 8px 12px; min-height: 36px; cursor: pointer; }
   .qtime button:hover { border-color: var(--neon); }
-  .qtime button:disabled { opacity: .45; cursor: default; }
+  .qtime button:active { background: rgba(255,255,255,0.12); }
+  .qtime button:disabled { background: transparent; color: var(--text-dim); border-color: var(--border); cursor: not-allowed; }
   .qtime input[type=range] { width: 100%; accent-color: var(--neon); }
   .qtime-label { grid-column: 1 / -1; font-size: 13px; color: var(--text-dim); margin: 0; }
   .qtime-label b { color: var(--text); font-weight: 600; }
@@ -119,7 +123,9 @@
   dl.facts dd small { display: block; color: var(--text-dim); font-size: 12.5px; }
 
   .hero-head { padding: 22px 24px 8px; max-width: 1100px; }
-  .hero-head h1 { font-family: var(--ff-head); font-weight: 600; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.1; margin: 0 0 8px; }
+  .hero-head h1 { font-family: var(--ff-head); font-weight: 600; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
+  .explain h2 { text-wrap: balance; }
+  .explain p { text-wrap: pretty; }
   .hero-head p { margin: 0; color: var(--text-dim); max-width: 760px; }
 
   .live-line { font-family: var(--ff-mono); font-size: 13px; color: var(--text-dim); padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
