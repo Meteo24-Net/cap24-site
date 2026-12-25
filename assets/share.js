@@ -81,6 +81,15 @@
       else inBar();
     });
     host.append(b, say);
+    // On a wide screen the button sits beside the look switch, so it does not take room from the legend below
+    const place = () => {
+      const ch = document.getElementById('lookChooser');
+      if (!ch || window.matchMedia('(max-width: 720px)').matches) { b.style.left = ''; b.style.top = ''; return; }
+      b.style.left = (ch.offsetLeft + ch.offsetWidth + 8) + 'px';
+      b.style.top = ch.offsetTop + 'px';
+    };
+    place();
+    window.addEventListener('resize', place);
   }
 
   window.CAP24_SHARE = Object.freeze({ read, link, note, mount });
