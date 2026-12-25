@@ -1062,11 +1062,16 @@
     map.once('load', () => document.querySelectorAll('.maplibregl-ctrl-attrib.maplibregl-compact-show').forEach(n => n.classList.remove('maplibregl-compact-show')));
 
     map.once('load', shareSel);
+    // Cloud pictures from space (layers/clouds.js): an overlay on the weather and cyclone views, loaded only there
+    if (MODE === 'weather' || MODE === 'cyclones') map.once('load', () => import('/layers/clouds.js').then(m => {
+      m.default.attach(layerCtx);
+      if (SHARE.o) m.default.restore(SHARE.o);
+    }).catch(() => {}));
     map.once('style.load', () => {
       window.CAP24_LOOK.onStyleLoad(map);
       if (window.CAP24_SHARE) window.CAP24_SHARE.mount(map, {
         sel: () => (MODE === 'seismic' || MODE === 'internet' || MODE === 'cyclones') ? selectedKey : null,
-        overlays: () => MODE === 'seismic' ? [...document.querySelectorAll('#legend button[data-ctx][aria-pressed="true"]')].map(b => b.dataset.ctx) : null
+        overlays: () => document.querySelector('#legend button[data-ctx]') ? [...document.querySelectorAll('#legend button[data-ctx][aria-pressed="true"]')].map(b => b.dataset.ctx) : null
       });
       if (MODE === 'space') {
         addSpaceLayers();
