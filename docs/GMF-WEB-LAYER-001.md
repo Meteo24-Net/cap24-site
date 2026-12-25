@@ -44,7 +44,8 @@ Each layer is one native ES module in `layers/<id>.js` (no build step, as today)
 | `staleAfterMs` | yes | after this the status line and every card say the data is old |
 | `text` | views | title, hero heading, hero paragraph, loading text, aria labels |
 | `setup(ctx)` | yes | builds legend rows and filters |
-| `load(ctx)` | yes | fetches and returns normalised items; throws on failure |
+| `refresh()` | yes | fetches the data, updates the status line and redraws; on failure keeps the last good data and says so |
+| `highlight(key)` / `flyTo(key)` | views | marks one item on the globe; moves the globe to it |
 | `addLayers(map)` | yes | adds MapLibre sources and layers; ids prefixed `<id>-` |
 | `paint(shown)` | yes | applies the current filter |
 | `renderList(shown)` | views | fills the list |
