@@ -1055,6 +1055,8 @@
       }
       if (MODE === 'seismic') {
         addQuakeLayers();
+        // Mapped context under the dots (plate boundaries, active faults): its own file, loaded only here
+        import('/layers/seismic-context.js').then(m => m.default.attach(layerCtx)).catch(() => {});
         mapReady = true;
         document.getElementById('mapStatus').textContent = '';
         if (pendingGeo) { map.getSource('quakes').setData(pendingGeo); pendingGeo = null; }
