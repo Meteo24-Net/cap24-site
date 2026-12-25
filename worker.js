@@ -282,26 +282,54 @@ const FIRMS_CONF = { l: 'low', n: 'nominal', h: 'high' };
 // Ask for two days and keep the last 24 hours by detection time.
 const FIRMS_DAYS = 2, FIRMS_HOURS = 24;
 
+// Stored answers are kept for two windows, so that when a window ends the previous answer can still be served
+// at once while the new one is fetched in the background. Visitors no longer wait for NASA.
+const firesKey = (origin, bucket) => new Request(`${origin}/api/fires?w=${bucket}&d=${FIRMS_DAYS}&u=1&v=${CACHE_VERSION}`);
+// What the visitor's browser may keep: short, so a page reload soon picks up the fresh answer
+const firesForClient = (res, maxAge) => {
+  const h = new Headers(res.headers);
+  h.set('cache-control', `public, max-age=${maxAge}`);
+  return new Response(res.body, { status: res.status, headers: h });
+};
+
 async function fires(url, env, ctx) {
   const bucket = Math.floor(Date.now() / 1000 / FIRMS_WINDOW) * FIRMS_WINDOW;
-  const cacheKey = new Request(`${url.origin}/api/fires?w=${bucket}&d=${FIRMS_DAYS}&u=1&v=${CACHE_VERSION}`);
   const cache = caches.default;
-  const hit = await cache.match(cacheKey);
-  if (hit) return hit;
+  const hit = await cache.match(firesKey(url.origin, bucket));
+  if (hit) return firesForClient(hit, 300);
   if (!env.FIRMS_KEY) return json({ error: 'not-configured' }, 503, 60);
 
+  const build = async () => {
+    const res = await buildFires(env, bucket);
+    if (res.ok) await cache.put(firesKey(url.origin, bucket), res.clone());
+    return res;
+  };
+  // The window has just ended: answer with the previous window's data now and fetch the new data behind it
+  const previous = await cache.match(firesKey(url.origin, bucket - FIRMS_WINDOW));
+  if (previous) {
+    ctx.waitUntil(build().catch(() => {}));
+    return firesForClient(previous, 60);
+  }
+  return firesForClient(await build(), 300);
+}
+
+async function buildFires(env, bucket) {
   const rows = [], sources = [], failed = [];
   let skipped = 0;
   const oldest = bucket - FIRMS_HOURS * 3600;
   const seen = new Set();
   let duplicates = 0;
-  for (const [src, sat] of Object.entries(FIRMS_SOURCES)) {
-    let text;
+  // Both satellites are asked at the same time (half the waiting); the rows are then read in a fixed order
+  const texts = await Promise.all(Object.keys(FIRMS_SOURCES).map(async src => {
     try {
       const r = await fetch(`${FIRMS}/${encodeURIComponent(env.FIRMS_KEY)}/${src}/world/${FIRMS_DAYS}`);
-      if (!r.ok) { failed.push(sat); continue; }
-      text = await r.text();
-    } catch (e) { failed.push(sat); continue; }
+      return r.ok ? await r.text() : null;
+    } catch (e) { return null; }
+  }));
+  let k = -1;
+  for (const sat of Object.values(FIRMS_SOURCES)) {
+    const text = texts[++k];
+    if (text == null) { failed.push(sat); continue; }
     const lines = text.split(/\r?\n/);
     const head = (lines.shift() || '').split(',');
     const col = n => head.indexOf(n);
@@ -325,7 +353,5 @@ async function fires(url, env, ctx) {
     }
   }
   if (!sources.length) return json({ error: 'upstream', failed }, 502, 60);
-  const res = json({ source: 'NASA FIRMS', product: 'VIIRS 375 m active fire, near real time', hours: FIRMS_HOURS, window: bucket, fetched: new Date().toISOString(), satellites: sources, failed, skipped, duplicates, detections: rows }, 200, FIRMS_WINDOW);
-  ctx.waitUntil(cache.put(cacheKey, res.clone()));
-  return res;
+  return json({ source: 'NASA FIRMS', product: 'VIIRS 375 m active fire, near real time', hours: FIRMS_HOURS, window: bucket, fetched: new Date().toISOString(), satellites: sources, failed, skipped, duplicates, detections: rows }, 200, 2 * FIRMS_WINDOW);
 }

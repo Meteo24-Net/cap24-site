@@ -21,6 +21,7 @@ function setupFires() {
   document.title = 'CAP24 — Active fires worldwide (NASA FIRMS data, demonstration)';
   document.getElementById('demoBanner').innerHTML = '<strong>Demonstration.</strong> Heat sources detected by satellite in the last 24 hours, through NASA FIRMS. They are measurements, not warnings, and may be delayed or wrong. For official fire warnings, follow your national authority.';
   document.getElementById('heroH').textContent = 'Active fires, as satellites detect them.';
+  document.getElementById('liveText').textContent = 'Loading fire detections…';
   document.getElementById('heroP').textContent = 'The globe shows heat sources that the VIIRS instruments on the NOAA-20 and NOAA-21 satellites detected in the last 24 hours, as NASA FIRMS publishes them. A detection is not a confirmed wildfire: it can be a farm burn, a gas flare or a hot industrial site. Official fire warnings, where an authority issues them in CAP, appear on the CAP alerts globe.';
   document.getElementById('map').setAttribute('aria-label', 'Globe of satellite fire detections from the last 24 hours. The list next to it carries the most intense detections.');
   document.getElementById('listAside').setAttribute('aria-label', 'List of the most intense fire detections');
@@ -51,9 +52,12 @@ function setupFires() {
 }
 
 async function refreshFires() {
+  // The first load can take a while when fresh data is being fetched from NASA: say so instead of sitting silent
+  const slow = ctx.lastGood ? 0 : setTimeout(() => { document.getElementById('liveText').textContent = 'Fetching the latest satellite data from NASA FIRMS. This can take up to a minute…'; }, 6000);
   try {
     const r = await fetch('/api/fires', { cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
+    clearTimeout(slow);
     if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
     fireRows = (j.detections || []).map((d, i) => ({ lon: d[0], lat: d[1], frp: d[2], conf: d[3], t: d[4], dn: d[5], sat: d[6], i, cc: '' }));
     fireSats = j.satellites || []; fireFailed = j.failed || [];
@@ -69,6 +73,7 @@ async function refreshFires() {
     renderFireList();
     fillFireCountries();
   } catch (e) {
+    clearTimeout(slow);
     document.getElementById('liveDot').classList.add('err');
     const why = /not-configured/.test(String(e.message)) ? 'The fire data feed is not connected yet.' : 'The fire data feed could not be reached.';
     document.getElementById('liveText').textContent = ctx.lastGood ? `${why} Showing detections from ${fmtTime(ctx.lastGood)}. Retrying in 30 minutes.` : `${why} Retrying in 30 minutes.`;
