@@ -126,6 +126,28 @@
     .explain .data-note { padding: 14px 0 0; margin-top: 4px; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.5; }
   }
   #map { position: relative; min-height: 420px; background: radial-gradient(ellipse at center, #0d1626 0%, #070a10 70%); }
+  /* Globe looks (assets/globe-look.js): a quiet star field behind the globe, and the preview chooser */
+  #map.look-on {
+    background:
+      radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.75) 50%, transparent 51%),
+      radial-gradient(1px 1px at 31% 72%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 47% 9%, rgba(200,220,255,.8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 58% 88%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 69% 33%, rgba(255,240,220,.7) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 83% 64%, rgba(255,255,255,.65) 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 14%, rgba(210,225,255,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 55%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1px 1px at 76% 93%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 41%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(ellipse at center, #0b1424 0%, #04060b 72%);
+    background-size: 340px 300px, 410px 360px, 520px 470px, 290px 330px, 460px 390px, 380px 440px, 560px 310px, 330px 270px, 430px 520px, 270px 350px, 100% 100%;
+  }
+  #lookChooser { position: absolute; top: 10px; left: 10px; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; max-width: calc(100% - 70px);
+    padding: 6px 8px; border-radius: 8px; background: rgba(8,13,22,.86); border: 1px solid rgba(255,255,255,.14); font: 600 11px/1.2 system-ui, sans-serif; }
+  #lookChooser span { color: #9fb0c8; letter-spacing: .08em; margin-right: 4px; }
+  #lookChooser a { color: #e8eef8; text-decoration: none; padding: 5px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,.18); }
+  #lookChooser a[aria-current] { background: #e8eef8; color: #0a0f18; border-color: #e8eef8; }
+  #lookChooser a:focus-visible { outline: 2px solid #7cc4ff; outline-offset: 2px; }
   .map-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--ff-mono); color: var(--text-dim); font-size: 14px; pointer-events: none; text-align: center; }
 
   /* Floating corners over the globe: the legend (bottom left), the weather QR (bottom right) and the map credits
@@ -570,6 +592,7 @@
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="/assets/levels.js"></script>
+<script src="/assets/globe-look.js"></script>
 <script>
 (() => {
   'use strict';
@@ -977,6 +1000,7 @@
       style = await fallbackStyle();
     }
     style.projection = { type: 'globe' };
+    window.CAP24_LOOK.prepareStyle(style);   // visual upgrade, only with ?look= in the address (assets/globe-look.js)
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     map = new maplibregl.Map({
@@ -991,6 +1015,7 @@
     map.once('load', () => document.querySelectorAll('.maplibregl-ctrl-attrib.maplibregl-compact-show').forEach(n => n.classList.remove('maplibregl-compact-show')));
 
     map.once('style.load', () => {
+      window.CAP24_LOOK.onStyleLoad(map);
       if (MODE === 'space') {
         addSpaceLayers();
         mapReady = true;
