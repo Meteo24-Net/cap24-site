@@ -16,6 +16,9 @@
   const shown = asked !== null;          // the chooser appears only when the address carries ?look
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = window.matchMedia('(max-width: 720px)').matches;
+  // Preview tuning only: ?atm=0..1 sets the strength of the atmosphere glow
+  const atmAsked = parseFloat(new URLSearchParams(location.search).get('atm'));
+  const ATM = atmAsked >= 0 && atmAsked <= 1 ? atmAsked : 0.3;
 
   // ---- Sources (all free to use with credit) ------------------------------
   // Elevation: Terrain Tiles on AWS Open Data (Mapzen "terrarium" encoding)
@@ -81,7 +84,8 @@
     style.layers = style.layers || [];
 
     // Atmosphere: a soft glow at the edge of the globe that fades out as the visitor zooms in
-    style.sky = { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.8, 7, 0] };
+    // Kept low on purpose: a strong glow washes the whole globe and dulls the alert colours
+    style.sky = { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, ATM, 4, ATM * 0.8, 7, 0] };
 
     const firstSymbol = () => { const i = style.layers.findIndex(l => l.type === 'symbol'); return i < 0 ? style.layers.length : i; };
 
