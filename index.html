@@ -172,6 +172,13 @@
   #lookChooser button { font: 600 12px/1 system-ui, sans-serif; color: #e8eef8; background: transparent; border: 0; padding: 8px 11px; border-radius: 6px; cursor: pointer; min-height: 32px; }
   #lookChooser button[aria-pressed="true"] { background: #e8eef8; color: #0a0f18; cursor: default; }
   #lookChooser button:focus-visible { outline: 2px solid #7cc4ff; outline-offset: 2px; }
+  /* Share link (assets/share.js): the button under the look switch, and the short line it can show */
+  #shareLink { position: absolute; top: 56px; left: 10px; z-index: 3; font: 600 12px/1 system-ui, sans-serif; color: #e8eef8; background: rgba(8,13,22,.86); border: 1px solid rgba(255,255,255,.14); border-radius: 9px; padding: 8px 12px; min-height: 36px; cursor: pointer; }
+  #shareLink:hover { border-color: rgba(255,255,255,.4); }
+  #shareLink:active { background: rgba(40,52,72,.9); }
+  #shareLink:focus-visible { outline: 2px solid #7cc4ff; outline-offset: 2px; }
+  .share-note { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0; max-width: calc(100% - 24px); font-size: 14px; color: #e8eef8; background: rgba(8,13,22,.92); border: 1px solid rgba(255,255,255,.25); border-radius: 9px; padding: 8px 14px; text-align: center; }
+  @media (max-width: 720px) { #shareLink { left: auto; right: 10px; top: 190px; } .share-note { top: 236px; } }
   /* Phones: the weather QR sits at the top left and the zoom buttons at the top right, so the switch goes under both */
   @media (max-width: 720px) { #lookChooser { left: auto; right: 10px; top: 142px; } }
   .map-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-family: var(--ff-mono); color: var(--text-dim); font-size: 14px; pointer-events: none; text-align: center; }
@@ -618,6 +625,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="/assets/levels.js"></script>
 <script src="/assets/globe-look.js"></script>
+<script src="/assets/share.js"></script>
 <script>
 (() => {
   'use strict';
@@ -742,13 +750,26 @@
   let selectedKey = null;
   let lastGood = null;
   let map = null, mapReady = false, pendingGeo = null;
-  let spinning = true;
+  // Share link (assets/share.js): where the globe should open, which overlays are on, which item is open
+  const SHARE = window.CAP24_SHARE ? window.CAP24_SHARE.read() : { c: null, o: null, sel: null };
+  let spinning = !(SHARE.c || SHARE.sel);   // a linked view stays where the link put it
   let pendingFly = null;   // alert chosen before the globe finished loading
   let landGeo = null;      // country outlines, reused by the TV view map
   const FILL_NORMAL = 0.3;
   const FILL_FOCUS = ['case', ['boolean', ['feature-state', 'sel'], false], 0, 0.08];
   let currentGeo = null;   // alert areas currently on the globe
   const stopSpin = () => { spinning = false; };
+  // Opens the item named in a share link, once, when both the globe and the first data are there
+  let shareSelDone = !SHARE.sel;
+  function shareSel() {
+    if (shareSelDone || !mapReady || !lastGood) return;
+    shareSelDone = true;
+    const k = SHARE.sel, fly = !SHARE.c;
+    const gone = () => window.CAP24_SHARE.note('This item is no longer in the feed');
+    if (MODE === 'seismic') { if (quakeById.has(k)) openQuake(k, fly); else gone(); }
+    else if (MODE === 'internet') { if (outById.has(k)) openOutage(k, fly); else gone(); }
+    else if (MODE === 'cyclones' && layer) { layer.restore({ sel: k }); if (selectedKey !== k) gone(); }
+  }
 
   // ---- Data --------------------------------------------------------------
   async function loadCatalogue() {
@@ -1032,16 +1053,21 @@
     map = new maplibregl.Map({
       container: 'map',
       style,
-      center: [24, MODE === 'space' ? 52 : 30],   // the space view leans north, where the aurora oval is
-      zoom: 1.4,
+      center: SHARE.c ? [SHARE.c[0], SHARE.c[1]] : [24, MODE === 'space' ? 52 : 30],   // the space view leans north, where the aurora oval is
+      zoom: SHARE.c ? SHARE.c[2] : 1.4,
       attributionControl: { compact: true }
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     // The credits start folded behind their (i) button, so on a phone they do not run over the legend
     map.once('load', () => document.querySelectorAll('.maplibregl-ctrl-attrib.maplibregl-compact-show').forEach(n => n.classList.remove('maplibregl-compact-show')));
 
+    map.once('load', shareSel);
     map.once('style.load', () => {
       window.CAP24_LOOK.onStyleLoad(map);
+      if (window.CAP24_SHARE) window.CAP24_SHARE.mount(map, {
+        sel: () => (MODE === 'seismic' || MODE === 'internet' || MODE === 'cyclones') ? selectedKey : null,
+        overlays: () => MODE === 'seismic' ? [...document.querySelectorAll('#legend button[data-ctx][aria-pressed="true"]')].map(b => b.dataset.ctx) : null
+      });
       if (MODE === 'space') {
         addSpaceLayers();
         mapReady = true;
@@ -1081,7 +1107,10 @@
       if (MODE === 'seismic') {
         addQuakeLayers();
         // Mapped context under the dots (plate boundaries, active faults): its own file, loaded only here
-        for (const f of ['seismic-context', 'seismic-time', 'seismic-shakemap']) import(`/layers/${f}.js`).then(m => m.default.attach(layerCtx)).catch(() => {});
+        for (const f of ['seismic-context', 'seismic-time', 'seismic-shakemap']) import(`/layers/${f}.js`).then(m => {
+          m.default.attach(layerCtx);
+          if (f === 'seismic-context' && SHARE.o) m.default.restore({ plates: SHARE.o.includes('plates'), faults: SHARE.o.includes('faults') });
+        }).catch(() => {});
         mapReady = true;
         document.getElementById('mapStatus').textContent = '';
         if (pendingGeo) { map.getSource('quakes').setData(pendingGeo); pendingGeo = null; }
@@ -2105,6 +2134,7 @@
     renderQuakeList();
     if (mapReady) map.getSource('quakes').setData(quakeGeo); else pendingGeo = quakeGeo;
     if (selectedKey && !quakeById.has(selectedKey)) closePanel();
+    shareSel();
     if (quakeHooks.onData) quakeHooks.onData();
   }
 
@@ -2424,6 +2454,7 @@
     renderOutageList();
     paintCountries();
     if (selectedKey && !outById.has(selectedKey) && !selectedKey.startsWith('ddos-')) closePanel();
+    shareSel();
   }
 
   function outShown() {
@@ -3220,7 +3251,7 @@
     refreshAir();
     setInterval(refreshAir, 30 * 60 * 1000);
   } else if (layer) {
-    layer.refresh();
+    Promise.resolve(layer.refresh()).then(shareSel, () => {});
     if (layer.refreshMs) setInterval(layer.refresh, layer.refreshMs);
   } else {
     loadOutlines();
