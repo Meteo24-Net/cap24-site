@@ -91,6 +91,12 @@
   .legend .lg-toggle:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px; }
   .legend.collapsed > :not(.lg-toggle) { display: none !important; }
   .legend.collapsed .lg-toggle { margin: 0; }
+  /* Earthquake view: label on the globe while ShakeMap contours are shown (layers/seismic-shakemap.js) */
+  .shake-chip { position: absolute; top: 58px; left: 10px; z-index: 3; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 80px); padding: 6px 6px 6px 10px; border-radius: 8px;
+    background: rgba(8,13,22,.9); border: 1px solid rgba(255,255,255,.18); font-size: 12px; color: var(--text); }
+  .shake-chip button { font: inherit; font-weight: 600; color: #0a0f18; background: #e8eef8; border: 0; border-radius: 5px; padding: 6px 10px; min-height: 28px; cursor: pointer; flex: none; }
+  .shake-chip button:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+  @media (max-width: 720px) { .shake-chip { top: 190px; max-width: calc(100% - 20px); } }
   /* Earthquake view: time slider (layers/seismic-time.js) */
   .qtime { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
   .qtime button { font: inherit; font-weight: 600; font-size: 13px; line-height: 1; color: var(--text); background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 6px; padding: 8px 12px; min-height: 36px; cursor: pointer; }

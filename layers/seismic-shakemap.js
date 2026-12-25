@@ -9,15 +9,31 @@ const SRC = 'shake', LINE = 'shake-line', TEXT = 'shake-text';
 const SHAKING = { 1: 'not felt', 2: 'weak', 3: 'weak', 4: 'light', 5: 'moderate', 6: 'strong', 7: 'very strong', 8: 'severe', 9: 'violent', 10: 'extreme' };
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const usgs = u => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)usgs\.gov$/.test(x.hostname) ? x.href : null; } catch (e) { return null; } };
-let ctx, map, shownFor = null, job = 0, popup = null, bound = false;
+let ctx, map, shownFor = null, shownName = '', job = 0, popup = null, bound = false, onChange = null;
 
 function clear() {
   job++;
-  shownFor = null;
+  shownFor = null; shownName = '';
   if (popup) popup.remove();
+  chip();
+  if (onChange) onChange();
   if (!map) return;
   for (const id of [TEXT, LINE]) if (map.getLayer(id)) map.removeLayer(id);
   if (map.getSource(SRC)) map.removeSource(SRC);
+}
+
+// While contours are on the globe, a small label on the globe says whose they are and lets the visitor hide them.
+// The contours stay when the earthquake's panel is closed, so the whole pattern can be seen.
+function chip() {
+  let c = document.getElementById('shakeChip');
+  if (!shownFor) { if (c) c.remove(); return; }
+  if (!c) {
+    c = ctx.el('div', { id: 'shakeChip', class: 'shake-chip', role: 'status' });
+    document.getElementById('map').append(c);
+  }
+  const hide = ctx.el('button', { type: 'button' }, 'Hide');
+  hide.addEventListener('click', clear);
+  c.replaceChildren(ctx.el('span', {}, `Estimated shaking (USGS ShakeMap): ${shownName}`), hide);
 }
 
 async function load(k) {
@@ -74,10 +90,13 @@ function panelBlock(k, after) {
   const { el } = ctx;
   if (k.src !== 'usgs' || !/(^|,)shakemap(,|$)/.test(String(k.p.types || '')) || !usgs(k.p.detail)) return;
   const box = el('div', { class: 'links', style: 'margin-top:10px' });
-  const btn = el('button', { type: 'button', class: 'row', 'aria-pressed': 'false', style: 'border:1px solid var(--border-hi);border-radius:6px;padding:8px 10px;width:auto;cursor:pointer;background:none;color:inherit;font:inherit' }, 'Show estimated shaking on the globe (USGS ShakeMap)');
+  const SHOW = 'Show estimated shaking on the globe (USGS ShakeMap)', HIDE = 'Hide estimated shaking';
+  const on = shownFor === k.id;   // this earthquake's contours are already on the globe
+  const btn = el('button', { type: 'button', class: 'row', 'aria-pressed': String(on), style: 'border:1px solid var(--border-hi);border-radius:6px;padding:8px 10px;width:auto;cursor:pointer;background:none;color:inherit;font:inherit' }, on ? HIDE : SHOW);
+  onChange = () => { if (btn.isConnected && shownFor !== k.id && !btn.disabled) { btn.setAttribute('aria-pressed', 'false'); btn.textContent = SHOW; } };
   const note = el('p', { class: 'src-note', style: 'margin-top:6px' }, 'Lines of equal estimated shaking intensity (Modified Mercalli scale), computed by USGS from instruments and models. An estimate, not a measurement at each place, and not a warning.');
   btn.addEventListener('click', async () => {
-    if (shownFor === k.id) { clear(); btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Show estimated shaking on the globe (USGS ShakeMap)'; return; }
+    if (shownFor === k.id) { clear(); return; }
     clear();
     const mine = job;
     btn.disabled = true; btn.textContent = 'Loading the USGS ShakeMap…';
@@ -86,8 +105,10 @@ function panelBlock(k, after) {
       if (mine !== job) return;                       // another earthquake was opened meanwhile
       draw(r.geo);
       shownFor = k.id;
+      shownName = `M ${typeof k.p.mag === 'number' ? k.p.mag.toFixed(1) : '?'} ${k.p.place || ''}`.trim();
+      chip();
       btn.setAttribute('aria-pressed', 'true');
-      btn.textContent = 'Hide estimated shaking';
+      btn.textContent = HIDE;
       const w = Math.min(10, Math.max(1, Math.floor(r.max)));
       note.textContent = `USGS ShakeMap${r.version ? ' version ' + r.version : ''}${r.updated ? ', updated ' + ctx.fmtTime(r.updated) : ''}. Highest contour: intensity ${r.max} (${ROMAN[w]}, ${SHAKING[w]} shaking). Lines of equal estimated intensity (Modified Mercalli scale), computed by USGS from instruments and models. An estimate that USGS may revise, not a measurement at each place, and not a warning.`;
     } catch (e) {
@@ -110,9 +131,9 @@ export default {
   staleAfterMs: 0,
   attach(c) {
     ctx = c; map = c.map;
-    ctx.quake.hooks.onSelect = k => { if (shownFor && shownFor !== k.id) clear(); };   // any other earthquake opened, USGS or EMSC
+    // Contours stay on the globe when the panel is closed or another earthquake is opened; they go when the
+    // visitor hides them (the label on the globe, or the button in the panel) or shows another earthquake's contours
     ctx.quake.hooks.onOpen = (k, after) => panelBlock(k, after);
-    ctx.quake.hooks.onClose = clear;
   },
   state() { return { id: shownFor }; },
   restore() { /* contours are opened from an earthquake's panel, not from a link */ },

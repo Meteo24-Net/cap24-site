@@ -23,6 +23,12 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = window.matchMedia('(max-width: 720px)').matches;
   const ATM = 0.3;   // strength of the atmosphere glow
+  // How strongly the satellite picture is dimmed. On the CAP alert views it is dimmed and slightly desaturated, so the
+  // alert colours stay the brightest thing on the globe. The context views (/context/...) have no alert areas to
+  // protect, and a dim picture looks grey when zoomed in, so there it is left close to its own colours.
+  const CONTEXT = /^\/context\//.test(location.pathname);
+  const IMAGERY = CONTEXT ? { 'raster-brightness-max': 0.92, 'raster-saturation': -0.05, 'raster-contrast': 0.08 }
+                          : { 'raster-brightness-max': 0.72, 'raster-saturation': -0.25, 'raster-contrast': 0.05 };
 
   // ---- Sources (all free to use with credit) ------------------------------
   // Elevation: Terrain Tiles on AWS Open Data (Mapzen "terrarium" encoding)
@@ -99,8 +105,7 @@
       style.sources.cap24_imagery = BLUE_MARBLE;
       const bg = style.layers.findIndex(l => l.type === 'background');
       style.layers.splice(bg + 1, 0, { id: 'cap24-imagery', type: 'raster', source: 'cap24_imagery',
-        // Dimmed and slightly desaturated, so alert colours stay the brightest thing on the globe
-        paint: { 'raster-brightness-max': 0.72, 'raster-saturation': -0.25, 'raster-contrast': 0.05, 'raster-fade-duration': 200 } });
+        paint: Object.assign({ 'raster-fade-duration': 200 }, IMAGERY) });
       for (const l of style.layers) {
         if (l.type === 'line') l.paint = Object.assign({}, l.paint, { 'line-color': 'rgba(255,255,255,0.35)' });
         if (l.type === 'symbol') l.paint = Object.assign({}, l.paint, { 'text-color': '#f2f5fa', 'text-halo-color': 'rgba(4,8,16,0.85)', 'text-halo-width': 1.2 });
