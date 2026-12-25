@@ -280,7 +280,7 @@ const GDACS = 'https://www.gdacs.org/gdacsapi/api';
 const CYCLONE_WINDOW = 900;
 const CYCLONE_RECENT_H = 72;      // storms that ended within this many hours are still listed, marked as ended
 const CYCLONE_MAX = 12;
-const cyclonesKey = (origin, bucket) => new Request(`${origin}/api/cyclones?w=${bucket}&v=${CACHE_VERSION}`);
+const cyclonesKey = (origin, bucket) => new Request(`${origin}/api/cyclones?w=${bucket}&v=${CACHE_VERSION}&q=2`);
 
 async function cyclones(url, ctx) {
   const bucket = Math.floor(Date.now() / 1000 / CYCLONE_WINDOW) * CYCLONE_WINDOW;
@@ -300,7 +300,10 @@ async function cyclones(url, ctx) {
 async function buildCyclones(bucket) {
   let list;
   try {
-    const r = await fetch(`${GDACS}/events/geteventlist/SEARCH?eventlist=TC`, { headers: { accept: 'application/json' } });
+    // All three GDACS levels must be asked for by name (the plain list leaves out Green, which is most storms),
+    // and a date range keeps the answer small: storms with a report in the last ten days
+    const day = ms => new Date(ms).toISOString().slice(0, 10);
+    const r = await fetch(`${GDACS}/events/geteventlist/SEARCH?eventlist=TC&alertlevel=Green;Orange;Red&fromdate=${day(bucket * 1000 - 10 * 864e5)}&todate=${day(bucket * 1000 + 864e5)}`, { headers: { accept: 'application/json' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     list = await r.json();
   } catch (e) { return json({ error: 'upstream' }, 502, 60); }
