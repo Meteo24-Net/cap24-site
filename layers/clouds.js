@@ -53,13 +53,43 @@ function ensure() {
     map.addSource('clouds-day', { type: 'raster', tiles: tilesDay(dayTimes()[0]), tileSize: 256, maxzoom: 9, attribution: 'Daily picture: NASA GIBS, VIIRS NOAA-20' });
     map.addLayer({ id: 'clouds-day', type: 'raster', source: 'clouds-day', layout: { visibility: 'none' }, paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } }, below());
   }
-  const t = irTimes()[0];
-  for (const [key, layer] of IR) {
+}
+
+// NASA's 10-minute series has holes: now and then one satellite has no picture for a slot (Himawari most often).
+// Asking for a missing slot gives "not found" for every tile. So each satellite is asked first, with one small
+// tile, and if the slot is missing it shows its nearest earlier picture, up to 30 minutes back. If it has none,
+// that satellite is left out and the legend says so.
+const NAMES = { himawari: 'Himawari', west: 'GOES-West', east: 'GOES-East' };
+const known = new Map();
+function has(layer, ms) {
+  const k = layer + ms;
+  if (!known.has(k)) known.set(k, fetch(tilesIr(layer, ms)[0].replace('{z}/{y}/{x}', '1/0/0')).then(r => r.ok, () => false));
+  return known.get(k);
+}
+async function pick(layer, t) {
+  for (let i = 0; i < 4; i++) if (await has(layer, t - i * 600000)) return t - i * 600000;
+  return null;
+}
+let asked = 0;
+async function showIr(t) {
+  const mine = ++asked;
+  const got = await Promise.all(IR.map(([, layer]) => pick(layer, t)));
+  if (mine !== asked || mode !== 'ir') return;   // the visitor has moved on
+  const odd = [];
+  IR.forEach(([key, layer], i) => {
     const id = 'clouds-ir-' + key;
-    if (map.getSource(id)) continue;
-    map.addSource(id, { type: 'raster', tiles: tilesIr(layer, t), tileSize: 256, maxzoom: 6, attribution: 'Infrared: NASA GIBS, NOAA GOES, JMA Himawari' });
-    map.addLayer({ id, type: 'raster', source: id, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.75, 'raster-saturation': -1, 'raster-fade-duration': 0 } }, below());
-  }
+    if (got[i] == null) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); odd.push(`${NAMES[key]}: no picture for this time`); return; }
+    if (!map.getSource(id)) {   // made only now, with a time the satellite is known to have
+      map.addSource(id, { type: 'raster', tiles: tilesIr(layer, got[i]), tileSize: 256, maxzoom: 6, attribution: 'Infrared: NASA GIBS, NOAA GOES, JMA Himawari' });
+      const above = IR.slice(i + 1).map(([k]) => 'clouds-ir-' + k).find(l => map.getLayer(l));   // keeps the drawing order of the three discs
+      map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.75, 'raster-saturation': -1, 'raster-fade-duration': 0 } }, above || below());
+    } else {
+      map.getSource(id).setTiles(tilesIr(layer, got[i]));
+      map.setLayoutProperty(id, 'visibility', 'visible');
+    }
+    if (got[i] !== t) odd.push(`${NAMES[key]}: picture of ${new Date(got[i]).toISOString().slice(11, 16)} UTC`);
+  });
+  if (odd.length) label.append(document.createTextNode(' · ' + odd.join(' · ')));
 }
 
 function paint() {
@@ -67,13 +97,13 @@ function paint() {
   if (mode) ensure();
   const vis = on => on ? 'visible' : 'none';
   if (map.getLayer('clouds-day')) map.setLayoutProperty('clouds-day', 'visibility', vis(mode === 'day'));
-  for (const [key] of IR) if (map.getLayer('clouds-ir-' + key)) map.setLayoutProperty('clouds-ir-' + key, 'visibility', vis(mode === 'ir'));
+  if (mode !== 'ir') for (const [key] of IR) if (map.getLayer('clouds-ir-' + key)) map.setLayoutProperty('clouds-ir-' + key, 'visibility', 'none');
   for (const k of ['ir', 'day']) buttons[k].setAttribute('aria-pressed', String(mode === k));
   box.hidden = !mode;
   if (!mode) return;
   step = Math.min(step, times.length - 1);
   const t = times[step];
-  if (mode === 'ir') for (const [key, layer] of IR) map.getSource('clouds-ir-' + key).setTiles(tilesIr(layer, t));
+  if (mode === 'ir') showIr(t);
   else map.getSource('clouds-day').setTiles(tilesDay(t));
   range.max = String(times.length - 1);
   range.value = String(times.length - 1 - step);   // the newest picture is at the right end
