@@ -280,7 +280,7 @@ const GDACS = 'https://www.gdacs.org/gdacsapi/api';
 const CYCLONE_WINDOW = 900;
 const CYCLONE_RECENT_H = 72;      // storms that ended within this many hours are still listed, marked as ended
 const CYCLONE_MAX = 12;
-const cyclonesKey = (origin, bucket) => new Request(`${origin}/api/cyclones?w=${bucket}&v=${CACHE_VERSION}&q=2`);
+const cyclonesKey = (origin, bucket) => new Request(`${origin}/api/cyclones?w=${bucket}&v=${CACHE_VERSION}&q=3`);
 
 async function cyclones(url, ctx) {
   const bucket = Math.floor(Date.now() / 1000 / CYCLONE_WINDOW) * CYCLONE_WINDOW;
@@ -343,13 +343,29 @@ async function buildCyclones(bucket) {
           const ring = geo.coordinates[0] || [];
           if (!ring.length) continue;
           const mid = ring.reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]).map(v => Math.round(v / ring.length * 100) / 100);
-          out.push({ type: 'Feature', properties: { kind: 'pos', label: String(q.polygonlabel || '').slice(0, 24), key: String(q.key || '') }, geometry: { type: 'Point', coordinates: mid } });
+          // Its time comes from the label ("25/12 18:00 UTC"); the year is the one that puts it nearest the latest report
+          const m = /^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/.exec(String(q.polygonlabel || ''));
+          let t = null;
+          if (m && isFinite(to)) {
+            const y = new Date(to).getUTCFullYear();
+            t = [y - 1, y, y + 1].map(yy => Date.UTC(yy, m[2] - 1, +m[1], +m[3], +m[4])).sort((a, b) => Math.abs(a - to) - Math.abs(b - to))[0];
+          }
+          out.push({ type: 'Feature', properties: { kind: 'pos', label: String(q.polygonlabel || '').slice(0, 24), key: String(q.key || ''), t, fc: t != null && isFinite(to) && t > to ? 1 : 0 }, geometry: { type: 'Point', coordinates: mid } });
           continue;
         }
         if (!kind) continue;
         let coords = round(geo.coordinates);
         if (geo.type === 'Polygon') coords = coords.map(thin);
         out.push({ type: 'Feature', properties: { kind, ...extra }, geometry: { type: geo.type, coordinates: coords } });
+      }
+      // GDACS does not always mark which part of the track is forecast. A piece of track that ends at a position
+      // later than the latest report is forecast, whatever its own mark says
+      const later = out.filter(x => x.properties.kind === 'pos' && x.properties.fc === 1).map(x => x.geometry.coordinates);
+      const near = (a, b) => Math.abs(a[0] - b[0]) < 0.06 && Math.abs(a[1] - b[1]) < 0.06;
+      for (const x of out) {
+        if (x.properties.kind !== 'track' || x.geometry.type !== 'LineString') continue;
+        const end = x.geometry.coordinates[x.geometry.coordinates.length - 1];
+        if (later.some(p => near(p, end))) x.properties.fc = 1;
       }
       storm.shapes = { type: 'FeatureCollection', features: out };
     } catch (e) { /* the storm is still listed; the page says its shapes could not be loaded */ }

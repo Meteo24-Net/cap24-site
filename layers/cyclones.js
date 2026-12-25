@@ -157,7 +157,8 @@ function addCycloneLayers(map) {
   map.addLayer({ id: 'cyc-track-fc', type: 'line', source: 'cyc', filter: ['all', kind('track'), ['==', ['get', 'fc'], 1]],
     paint: { 'line-color': '#ffffff', 'line-opacity': 0.95, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.6, 6, 3], 'line-dasharray': [1.5, 1.5] } });
   map.addLayer({ id: 'cyc-pos', type: 'circle', source: 'cyc', filter: kind('pos'), minzoom: 2.5,
-    paint: { 'circle-radius': 3, 'circle-color': '#0a0f18', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5, 'circle-opacity': dim(1, 0.5), 'circle-stroke-opacity': dim(1, 0.5) } });
+    // Reported positions are filled white; forecast positions are hollow
+    paint: { 'circle-radius': 3, 'circle-color': ['case', ['==', ['get', 'fc'], 1], '#0a0f18', '#ffffff'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5, 'circle-opacity': dim(1, 0.5), 'circle-stroke-opacity': dim(1, 0.5) } });
   map.addLayer({ id: 'cyc-now', type: 'circle', source: 'cyc-centres',
     paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 7, 6, 11], 'circle-color': dim(TINT, ENDED), 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2, 'circle-opacity': dim(0.95, 0.6) } });
   map.addLayer({ id: 'cyc-sel', type: 'circle', source: 'cyc-centres', filter: ['==', ['get', 's'], ''],
@@ -171,7 +172,7 @@ function addCycloneLayers(map) {
     map.on('click', layer, e => openCyclone(e.features[0].properties.s, false));
   };
   tip('cyc-now', p => { const s = byKey(p.s); return s ? `${s.title || s.name} · ${statusText(s)} · source ${s.centre || 'not stated'}` : 'Tropical cyclone'; });
-  tip('cyc-pos', p => `Position ${p.label || ''} · as relayed by GDACS`);
+  tip('cyc-pos', p => `${p.fc ? 'Forecast position' : 'Reported position'} ${p.label || ''} · as relayed by GDACS`);
 }
 
 function highlightCyclone(k) { if (ctx.mapReady) ctx.map.setFilter('cyc-sel', ['==', ['get', 's'], k || '']); }
