@@ -86,6 +86,19 @@
   nav.modes a { color: var(--text); text-decoration: none; font-size: 14px; padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
   nav.modes a:hover { background: rgba(255,255,255,0.06); }
   nav.modes a[aria-current="page"] { background: var(--neon); color: #04121a; font-weight: 600; }
+  .legend .lg-toggle { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: 600 12px/1 var(--ff-mono); letter-spacing: 0.06em; padding: 6px; margin: 0 0 4px; cursor: pointer; border-radius: 4px; min-height: 28px; }
+  .legend .lg-toggle:hover { background: rgba(255,255,255,0.06); }
+  .legend .lg-toggle:focus-visible { outline: 2px solid var(--neon); outline-offset: 1px; }
+  .legend.collapsed > :not(.lg-toggle) { display: none !important; }
+  .legend.collapsed .lg-toggle { margin: 0; }
+  /* Earthquake view: time slider (layers/seismic-time.js) */
+  .qtime { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+  .qtime button { font: inherit; font-weight: 600; font-size: 13px; line-height: 1; color: var(--text); background: var(--bg-panel); border: 1px solid var(--border-hi); border-radius: 6px; padding: 8px 12px; min-height: 36px; cursor: pointer; }
+  .qtime button:hover { border-color: var(--neon); }
+  .qtime button:disabled { opacity: .45; cursor: default; }
+  .qtime input[type=range] { width: 100%; accent-color: var(--neon); }
+  .qtime-label { grid-column: 1 / -1; font-size: 13px; color: var(--text-dim); margin: 0; }
+  .qtime-label b { color: var(--text); font-weight: 600; }
   .legend .hd { font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--text-dim); margin: 0 0 4px 6px; }
   .sw.round { border-radius: 50%; }
   .legend .srow { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; padding: 1px 6px; font-size: 13px; }
@@ -1056,7 +1069,7 @@
       if (MODE === 'seismic') {
         addQuakeLayers();
         // Mapped context under the dots (plate boundaries, active faults): its own file, loaded only here
-        import('/layers/seismic-context.js').then(m => m.default.attach(layerCtx)).catch(() => {});
+        for (const f of ['seismic-context', 'seismic-time', 'seismic-shakemap']) import(`/layers/${f}.js`).then(m => m.default.attach(layerCtx)).catch(() => {});
         mapReady = true;
         document.getElementById('mapStatus').textContent = '';
         if (pendingGeo) { map.getSource('quakes').setData(pendingGeo); pendingGeo = null; }
@@ -1948,6 +1961,9 @@
   const quakeShow = { usgs: true, emsc: true };
   let quakeCounts = { usgs: 0, emsc: 0 }, quakeNotes = [];
   let quakes = [], quakeById = new Map(), quakeGeo = null, fDepth = '';
+  // Extras that live in their own files under /layers/ (time slider, ShakeMap contours) hook in here
+  let quakeTimeMax = null;   // null = up to now; a time in ms = show only earthquakes up to that moment
+  const quakeHooks = { onData: null, onSelect: null, onOpen: null, onClose: null };
   let quakeFeed = (() => { const f = new URLSearchParams(location.search).get('feed'); return QUAKE_FEEDS.some(([k]) => k === f) ? f : '2.5_week'; })();
   const feedLabel = f => (QUAKE_FEEDS.find(([k]) => k === f) || [, f])[1];
   const magText = m => (typeof m === 'number' ? m.toFixed(1) : '?');
@@ -2077,11 +2093,11 @@
     renderQuakeList();
     if (mapReady) map.getSource('quakes').setData(quakeGeo); else pendingGeo = quakeGeo;
     if (selectedKey && !quakeById.has(selectedKey)) closePanel();
+    if (quakeHooks.onData) quakeHooks.onData();
   }
 
   function renderQuakeList() {
-    const q = document.getElementById('q').value.trim().toLowerCase();
-    const shown = quakes.filter(k => quakeShow[k.src] && (!fDepth || k.p._dc === fDepth) && (!q || String(k.p.place || k.p.title || '').toLowerCase().includes(q)));
+    const shown = quakeShown();
     const ul = document.getElementById('alertList');
     ul.replaceChildren();
     const frag = document.createDocumentFragment();
@@ -2110,11 +2126,31 @@
     legend.classList.toggle('filtered', !!fDepth);
     legend.querySelectorAll('button[data-depth]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.depth === fDepth)));
     legend.querySelectorAll('button[data-qsrc]').forEach(b => b.setAttribute('aria-pressed', String(!!quakeShow[b.dataset.qsrc])));
+    paintQuakeFilter(shown);
+  }
+  // The earthquakes that pass the search, the depth and source switches and the time slider
+  function quakeShown() {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    return quakes.filter(k => quakeShow[k.src] && (!fDepth || k.p._dc === fDepth) && (quakeTimeMax == null || (k.p.time || 0) <= quakeTimeMax)
+      && (!q || String(k.p.place || k.p.title || '').toLowerCase().includes(q)));
+  }
+  // The same selection on the globe. Written as rules, not as a list of ids, so the time slider can move it many times a second
+  function paintQuakeFilter(shown) {
     if (!mapReady) return;
-    const all = !q && !fDepth && quakeShow.usgs && quakeShow.emsc;
-    const filter = all ? null : ['in', ['get', '_id'], ['literal', shown.map(k => k.id)]];
+    const q = document.getElementById('q').value.trim();
+    const parts = [];
+    if (!quakeShow.usgs || !quakeShow.emsc) parts.push(['in', ['get', 'src'], ['literal', Object.keys(quakeShow).filter(s => quakeShow[s])]]);
+    if (fDepth) parts.push(['==', ['get', '_dc'], fDepth]);
+    if (quakeTimeMax != null) parts.push(['<=', ['get', 'time'], quakeTimeMax]);
+    if (q) parts.push(['in', ['get', '_id'], ['literal', (shown || quakeShown()).map(k => k.id)]]);
+    const filter = parts.length ? ['all', ...parts] : null;
     map.setFilter('quake-circle', filter);
-    map.setFilter('quake-recent', filter ? ['all', ['==', ['get', '_recent'], 1], filter] : ['==', ['get', '_recent'], 1]);
+    map.setFilter('quake-recent', filter ? ['all', ['==', ['get', '_recent'], 1], ...parts] : ['==', ['get', '_recent'], 1]);
+  }
+  // Used by the time slider: quick = move the globe only (while playing or dragging); otherwise the list follows too
+  function setQuakeTime(t, quick) {
+    quakeTimeMax = t;
+    if (quick) paintQuakeFilter(); else renderQuakeList();
   }
 
   const QUAKE_COLOR = ['match', ['get', '_dc'], 'mid', DEPTH_BY.mid.color, 'deep', DEPTH_BY.deep.color, DEPTH_BY.shallow.color];
@@ -2148,6 +2184,7 @@
     if (!mapReady) return;
     map.setFilter('quake-sel', ['==', ['get', '_id'], id || '']);
     map.setPaintProperty('quake-circle', 'circle-opacity', quakeOpacity(!!id));
+    if (!id && quakeHooks.onClose) quakeHooks.onClose();
   }
   function flyQuake(id) {
     const k = quakeById.get(id);
@@ -2162,6 +2199,7 @@
     const p = k.p, d = DEPTH_BY[p._dc];
     selectedKey = id;
     highlightQuake(id);
+    if (quakeHooks.onSelect) quakeHooks.onSelect(k);
     document.querySelectorAll('ul.alerts button[aria-current]').forEach(b => b.removeAttribute('aria-current'));
     const btn = document.querySelector(`ul.alerts button[data-key="${CSS.escape(id)}"]`);
     if (btn) btn.setAttribute('aria-current', 'true');
@@ -2225,6 +2263,7 @@
     const u = safeUrl(p.url);
     if (u) links.append(el('a', { href: u, target: '_blank', rel: 'noopener' }, 'Event page on USGS (maps, intensity, technical details)'));
     body.append(links, el('p', { class: 'src-note' }, `Source: U.S. Geological Survey real-time feed (${feedLabel(quakeFeed)}). Shown as published; nothing is changed.`));
+    if (quakeHooks.onOpen) quakeHooks.onOpen(k, links);
 
     panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
     scrim.classList.add('open');
@@ -3119,12 +3158,37 @@
     get selectedKey() { return selectedKey; }, set selectedKey(v) { selectedKey = v; },
     get lastGood() { return lastGood; }, set lastGood(v) { lastGood = v; },
     get pendingFly() { return pendingFly; }, set pendingFly(v) { pendingFly = v; },
-    get returnFocus() { return returnFocus; }, set returnFocus(v) { returnFocus = v; }
+    get returnFocus() { return returnFocus; }, set returnFocus(v) { returnFocus = v; },
+    // Earthquake view only: what its extras (time slider, ShakeMap contours) may read and set
+    quake: { hooks: quakeHooks, setTime: setQuakeTime, shown: quakeShown, get all() { return quakes; }, get time() { return quakeTimeMax; }, safeUrl }
   };
+
+  // ---- Legend: can be folded away, so it does not cover the globe (folded by default on phones) ----
+  function legendToggle() {
+    const legend = document.getElementById('legend');
+    if (!legend || MODE === 'tv' || document.getElementById('legendToggle')) return;
+    const KEY = 'cap24.legend';
+    let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) { /* default below */ }
+    const b = el('button', { type: 'button', id: 'legendToggle', class: 'lg-toggle', 'aria-controls': 'legend' });
+    const set = open => {
+      legend.classList.toggle('collapsed', !open);
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? 'Legend ▾' : 'Legend ▸';
+      window.dispatchEvent(new Event('resize'));   // the floating corners measure themselves again
+    };
+    b.addEventListener('click', () => {
+      const open = legend.classList.contains('collapsed');
+      set(open);
+      try { localStorage.setItem(KEY, open ? 'open' : 'closed'); } catch (e) { /* not kept */ }
+    });
+    legend.prepend(b);
+    set(saved ? saved === 'open' : !window.matchMedia('(max-width: 720px)').matches);
+  }
 
   // ---- Start -------------------------------------------------------------
   function boot() {
   setupMode();
+  legendToggle();
   if (MODE === 'tv') {
     loadOutlines();
     tvRefresh();
