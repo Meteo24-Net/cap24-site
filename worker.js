@@ -45,6 +45,7 @@ export default {
     if (url.pathname === '/api/air') return airPage(url, env, ctx);
     if (url.pathname === '/api/air/location') return airLocation(url, env, ctx);
     if (url.pathname === '/api/fires') return fires(url, env, ctx);
+    if (url.pathname === '/api/cyclones') return cyclones(url, ctx);
     return env.ASSETS.fetch(request);
   }
 };
@@ -269,6 +270,89 @@ async function airLocation(url, env, ctx) {
   }, 200, 86400);
   ctx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
+}
+
+// Tropical cyclones worldwide, from GDACS (Global Disaster Alert and Coordination System, United Nations and European
+// Commission). GDACS relays the positions and forecasts of the forecasting centres (JTWC, the regional centres) and adds
+// its own automatic impact level. Shown as published; GDACS's level is passed on as text and never used as a warning colour.
+// One answer for all visitors every 15 minutes: the list, then the shapes of each current or just-ended storm.
+const GDACS = 'https://www.gdacs.org/gdacsapi/api';
+const CYCLONE_WINDOW = 900;
+const CYCLONE_RECENT_H = 72;      // storms that ended within this many hours are still listed, marked as ended
+const CYCLONE_MAX = 12;
+const cyclonesKey = (origin, bucket) => new Request(`${origin}/api/cyclones?w=${bucket}&v=${CACHE_VERSION}`);
+
+async function cyclones(url, ctx) {
+  const bucket = Math.floor(Date.now() / 1000 / CYCLONE_WINDOW) * CYCLONE_WINDOW;
+  const cache = caches.default;
+  const hit = await cache.match(cyclonesKey(url.origin, bucket));
+  if (hit) return firesForClient(hit, 300);
+  const build = async () => {
+    const res = await buildCyclones(bucket);
+    if (res.ok) await cache.put(cyclonesKey(url.origin, bucket), res.clone());
+    return res;
+  };
+  const previous = await cache.match(cyclonesKey(url.origin, bucket - CYCLONE_WINDOW));
+  if (previous) { ctx.waitUntil(build().catch(() => {})); return firesForClient(previous, 60); }
+  return firesForClient(await build(), 300);
+}
+
+async function buildCyclones(bucket) {
+  let list;
+  try {
+    const r = await fetch(`${GDACS}/events/geteventlist/SEARCH?eventlist=TC`, { headers: { accept: 'application/json' } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    list = await r.json();
+  } catch (e) { return json({ error: 'upstream' }, 502, 60); }
+  const now = bucket * 1000;
+  const utc = s => (s ? Date.parse(/Z$|[+-]\d\d:\d\d$/.test(s) ? s : s + 'Z') : NaN);   // GDACS times are UTC without a zone mark
+  const picked = (list.features || []).map(f => f.properties || {}).filter(p => p.eventtype === 'TC' && p.eventid != null)
+    .map(p => ({ p, current: String(p.iscurrent) === 'true', to: utc(p.todate) }))
+    .filter(x => x.current || (isFinite(x.to) && now - x.to < CYCLONE_RECENT_H * 3600e3))
+    .sort((a, b) => (b.current - a.current) || (b.to - a.to)).slice(0, CYCLONE_MAX);
+  const round = c => (typeof c[0] === 'number' ? [Math.round(c[0] * 100) / 100, Math.round(c[1] * 100) / 100] : c.map(round));
+  const thin = ring => ring.filter((pt, i) => i === 0 || i === ring.length - 1 || pt[0] !== ring[i - 1][0] || pt[1] !== ring[i - 1][1]);
+  const storms = await Promise.all(picked.map(async ({ p, current, to }) => {
+    const storm = {
+      id: `${p.eventid}`, episode: p.episodeid, name: String(p.eventname || p.name || '').slice(0, 80), title: String(p.name || '').slice(0, 120),
+      current, from: utc(p.fromdate) || null, to: isFinite(to) ? to : null, modified: utc(p.datemodified) || null,
+      centre: String(p.source || '').slice(0, 40),                       // the forecasting centre GDACS names as its source
+      country: String(p.country || '').slice(0, 160),
+      windText: String((p.severitydata && p.severitydata.severitytext) || '').slice(0, 160), windKmh: (p.severitydata && Number(p.severitydata.severity)) || null,
+      gdacsLevel: String(p.alertlevel || '').slice(0, 12),               // GDACS's automatic impact level, as text only
+      report: p.url && typeof p.url.report === 'string' && p.url.report.startsWith('https://www.gdacs.org/') ? p.url.report : null,
+      shapes: null
+    };
+    try {
+      const r = await fetch(`${GDACS}/polygons/getgeometry?eventtype=TC&eventid=${encodeURIComponent(p.eventid)}&episodeid=${encodeURIComponent(p.episodeid)}`, { headers: { accept: 'application/json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const g = await r.json();
+      const out = [];
+      for (const f of g.features || []) {
+        const q = f.properties || {}, cls = String(q.Class || ''), geo = f.geometry;
+        if (!geo || !geo.coordinates) continue;
+        let kind = null, extra = {};
+        if (/^Line_Line_/.test(cls)) { kind = 'track'; extra = { fc: q.forecast === true || q.forecast === 'true' ? 1 : 0, cat: String(q.polygonlabel || '').slice(0, 8) }; }
+        else if (cls === 'Poly_Cones') kind = 'cone';
+        else if (/^Poly_(Green|Orange|Red)$/.test(cls) && /km\/h$/.test(String(q.polygonlabel || ''))) { kind = 'wind'; extra = { kmh: parseInt(q.polygonlabel, 10) || 0 }; }
+        else if (/^Point_Polygon_Point_/.test(cls) && geo.type === 'Polygon') {
+          // A position is published as a small circle: keep its middle as one point, with its time label
+          const ring = geo.coordinates[0] || [];
+          if (!ring.length) continue;
+          const mid = ring.reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]).map(v => Math.round(v / ring.length * 100) / 100);
+          out.push({ type: 'Feature', properties: { kind: 'pos', label: String(q.polygonlabel || '').slice(0, 24), key: String(q.key || '') }, geometry: { type: 'Point', coordinates: mid } });
+          continue;
+        }
+        if (!kind) continue;
+        let coords = round(geo.coordinates);
+        if (geo.type === 'Polygon') coords = coords.map(thin);
+        out.push({ type: 'Feature', properties: { kind, ...extra }, geometry: { type: geo.type, coordinates: coords } });
+      }
+      storm.shapes = { type: 'FeatureCollection', features: out };
+    } catch (e) { /* the storm is still listed; the page says its shapes could not be loaded */ }
+    return storm;
+  }));
+  return json({ source: 'GDACS', fetched: new Date().toISOString(), window: bucket, recentHours: CYCLONE_RECENT_H, storms }, 200, 2 * CYCLONE_WINDOW);
 }
 
 // NASA FIRMS: satellite detections of heat sources (active fires), VIIRS 375 m, whole world, last 24 hours.

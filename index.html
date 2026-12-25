@@ -634,7 +634,8 @@
   // Views that follow the layer contract (docs/GMF-WEB-LAYER-001.md): one file per view under /layers/, loaded only
   // on its own address. A new view is one line here and one file there.
   const LAYERS = {
-    fires: { route: '/context/fires', module: '/layers/fires.js' }
+    fires: { route: '/context/fires', module: '/layers/fires.js' },
+    cyclones: { route: '/context/cyclones', module: '/layers/cyclones.js' }   // not in the menu yet: GDACS reuse terms to be confirmed
   };
   for (const [id, l] of Object.entries(LAYERS)) ROUTES[l.route] = id;
   let layer = null;   // the contract view on screen, once its file has loaded; null on the views still inside this page
