@@ -1,2 +1,4 @@
 .netlify
 .DS_Store
+# Hallmark working files (design checks, screenshots): not part of the site
+.hallmark/
