@@ -384,6 +384,7 @@ body.ss-open { overflow:hidden; }
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="/assets/levels.js"></script>
 <script>
 (() => {
   'use strict';
@@ -391,14 +392,8 @@ body.ss-open { overflow:hidden; }
   const LAYER = 'https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/CAP_Alerts_Feed/FeatureServer/0/query';
   const LAND = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json';
   const RECHECK_MS = 2 * 60 * 1000;
-  const SEV_ORDER = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1, Unknown: 0 };
+  const { SEV_ORDER, SEV_COLOR, SEV_INK, LEVEL_COLORS, LEVEL_INK, sevOf, sevLabel, parseList, parseParams } = window.CAP24_LEVELS;   // one copy for the site: assets/levels.js
   // Demo rule 7a: CAP24 default colours from severity (no green); authority level colours shown as sent
-  const SEV_COLOR = { Extreme: '#ff1744', Severe: '#ff1744', Moderate: '#ffc400', Minor: '#ffc400', Unknown: '#607080' };
-  const SEV_INK = { Extreme: '#ffffff', Severe: '#ffffff', Moderate: '#171200', Minor: '#171200', Unknown: '#ffffff' };
-  const LEVEL_COLORS = { green: '#4caf50', yellow: '#ffc400', orange: '#ff6d00', red: '#ff1744' };
-  const LEVEL_INK = { green: '#071509', yellow: '#171200', orange: '#170900', red: '#ffffff' };
-  const sevOf = s => (s in SEV_ORDER ? s : 'Unknown');
-  const sevLabel = s => (s === 'Unknown' ? 'Severity unknown' : s);
 
   const RESPONSE_ICONS = {
     Shelter: '<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>',
@@ -451,17 +446,6 @@ body.ss-open { overflow:hidden; }
   };
   const safeUrl = u => { try { const x = new URL(String(u).trim()); return (x.protocol === 'https:' || x.protocol === 'http:') ? x.href : null; } catch (e) { return null; } };
   const sqlStr = s => "'" + String(s).replace(/'/g, "''") + "'";
-  const parseList = v => { try { const x = JSON.parse(v); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
-  // parameter: today a JSON object; also accept an array of CAP <parameter> entries ({valueName, value}), first value wins
-  const parseParams = v => {
-    let x; try { x = JSON.parse(v); } catch (e) { return {}; }
-    if (Array.isArray(x)) {
-      const o = {};
-      for (const e of x) { const k = e && (e.valueName ?? e.name); if (k != null && !(k in o)) o[k] = e.value; }
-      return o;
-    }
-    return (x && typeof x === 'object') ? x : {};
-  };
   // resource: today one string with repeated keys; also accept a JSON array of CAP <resource> entries
   const parseResources = v => {
     try {

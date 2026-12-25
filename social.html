@@ -349,6 +349,7 @@
   Data: <a href="https://alert-hub.org" rel="noopener" target="_blank">Alert-Hub.org</a> and the alerting authorities, through the public "CAP Alerts Feed" layer. Only sources marked official are shown. AI never creates, translates or changes alert content. Spec: GMF-WEB-SOC-001 draft. Contact: <a class="js-mail">hello [at] greenmediafoundation [dot] org</a>
 </footer>
 
+<script src="/assets/levels.js"></script>
 <script>
 (() => {
   'use strict';
@@ -357,11 +358,7 @@
   const CATALOGUE = 'https://alert-hub-sources.s3.amazonaws.com/json';
   const PAGE = 2000;
   const REFRESH_MS = 5 * 60 * 1000;
-  const SEV_ORDER = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1, Unknown: 0 };
-  const SEV_COLOR = { Extreme: '#ff1744', Severe: '#ff1744', Moderate: '#ffc400', Minor: '#ffc400', Unknown: '#607080' };
-  const SEV_INK = { Extreme: '#ffffff', Severe: '#ffffff', Moderate: '#171200', Minor: '#171200', Unknown: '#ffffff' };
-  const LEVEL_COLORS = { green: '#4caf50', yellow: '#ffc400', orange: '#ff6d00', red: '#ff1744' };
-  const LEVEL_INK = { green: '#071509', yellow: '#171200', orange: '#170900', red: '#ffffff' };
+  const { SEV_ORDER, SEV_COLOR, SEV_INK, LEVEL_COLORS, LEVEL_INK, sevOf, sevLabel, parseList, parseParams } = window.CAP24_LEVELS;   // one copy for the site: assets/levels.js
   const NEUTRAL = { c: '#9aa7b8', ink: '#0b0f18' };
   // Signed summary: one clip slot per fixed CAP code, never the free text (same codes as the TV and phone views)
   const SIGN_CODES = {
@@ -377,8 +374,6 @@
                       no: 'Norsk tegnspråk · Norwegian Sign Language', gb: 'BSL · British Sign Language' };
   const SIGN_MS = 2600;
   const FIGURE = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="12" r="6"/><path d="M12 44V30a12 12 0 0 1 24 0v14M14 30l-6-8M34 30l6-8"/></svg>';
-  const sevOf = s => (s in SEV_ORDER ? s : 'Unknown');
-  const sevLabel = s => (s === 'Unknown' ? 'Severity unknown' : s);
   const RESPONSE_ICONS = {
     Shelter: '<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>',
     Evacuate: '<path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 13v-2a5 5 0 0 1-4.3-2.4l-1-1.6a2 2 0 0 0-1.7-1c-.3 0-.5.1-.8.1L6 8.3V13h2V9.6z"/>',
@@ -413,12 +408,6 @@
   const fmtTime = ms => { if (ms == null || isNaN(ms)) return '—'; const d = new Date(ms); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} UTC, ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
   const fmtShort = ms => { const d = new Date(ms); return `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} · ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
   const sqlStr = s => "'" + String(s).replace(/'/g, "''") + "'";
-  const parseList = v => { try { const x = JSON.parse(v); return Array.isArray(x) ? x : []; } catch (e) { return []; } };
-  const parseParams = v => {
-    let x; try { x = JSON.parse(v); } catch (e) { return {}; }
-    if (Array.isArray(x)) { const o = {}; for (const e of x) { const k = e && (e.valueName ?? e.name); if (k != null && !(k in o)) o[k] = e.value; } return o; }
-    return (x && typeof x === 'object') ? x : {};
-  };
   const regionName = (() => {
     let dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { /* older browsers */ }
     return cc => { if (!cc) return ''; try { return (dn && dn.of(String(cc).toUpperCase())) || String(cc).toUpperCase(); } catch (e) { return String(cc).toUpperCase(); } };
